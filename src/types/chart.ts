@@ -17,7 +17,8 @@ export type ChartType =
 export interface Dataset {
   id: string;
   name: string;
-  values: number[];
+  /** `null` marks a missing value and is drawn as a gap. */
+  values: (number | null)[];
   color: string;
   visible: boolean;
 }

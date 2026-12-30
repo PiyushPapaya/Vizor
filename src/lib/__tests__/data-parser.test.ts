@@ -28,9 +28,9 @@ describe('parseCSV', () => {
     expect(data.datasets[0].values).toEqual([7]);
   });
 
-  it('coerces non-numeric cells to 0', () => {
-    const data = parseCSV('Label,Value\nA,notanumber\nB,10');
-    expect(data.datasets[0].values).toEqual([0, 10]);
+  it('keeps cells without a number as gaps instead of 0', () => {
+    const data = parseCSV('Label,Value\nA,notanumber\nB,10\nC,11');
+    expect(data.datasets[0].values).toEqual([null, 10, 11]);
   });
 
   it('throws when there is no data row', () => {
