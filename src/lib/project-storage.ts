@@ -1,5 +1,6 @@
 import { Project, DEFAULT_CHART_CONFIG } from '@/types/chart';
-import { generateId } from './table-import';
+import { generateId, MAX_CELLS } from './table-import';
+import { safeConfig, safeData } from './safe-chart';
 import { safeSetItem } from './safe-storage';
 
 const STORAGE_KEY = 'dataviz_projects';
@@ -70,13 +71,17 @@ export const exportProjectToFile = (project: Project): void => {
 /** A project saved to a file earlier, or null if the text is something else. */
 export const parseProjectFile = (content: string): Project | null => {
   try {
-    const project = JSON.parse(content) as Project;
-    if (!Array.isArray(project?.data?.labels) || !Array.isArray(project.data.datasets) || !project.config) return null;
+    const project = JSON.parse(content);
+    const data = safeData(project?.data?.labels, project?.data?.datasets, MAX_CELLS);
+    if (!data || !project.config) return null;
+    const now = new Date().toISOString();
     return {
-      ...project,
       id: generateId(), // avoid replacing a stored project
-      name: String(project.name ?? ''),
-      config: { ...DEFAULT_CHART_CONFIG, ...project.config },
+      name: String(project.name ?? '').slice(0, 200),
+      createdAt: now,
+      updatedAt: now,
+      data,
+      config: safeConfig(project.config),
     };
   } catch {
     return null;

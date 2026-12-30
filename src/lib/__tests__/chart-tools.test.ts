@@ -4,6 +4,7 @@ import { ChartData, DEFAULT_CHART_CONFIG } from '@/types/chart';
 import { suggestChartType } from '../chart-suggest';
 import { formatValue } from '../format';
 import { colorAt, seriesColor, textOn, toHex } from '../palette';
+import { parseProjectFile } from '../project-storage';
 import { createShareUrl, readShareUrl } from '../share';
 import { carryOver, countGaps, fillGaps, mergeDuplicates, sortRows, transpose, withoutEmptyRows } from '../data-tools';
 
@@ -75,6 +76,35 @@ describe('share link', () => {
     expect(shared?.config).not.toHaveProperty('evil');
     expect(shared?.data.datasets[0]).toMatchObject({ values: [null], customColor: undefined });
     expect(shared?.data.datasets[0].id).not.toBe('<x>');
+  });
+
+  it('unpacks exactly what was packed', () => {
+    let seed = 7;
+    const random = (n: number) => (seed = (seed * 16807) % 2147483647) % n;
+    for (let i = 0; i < 300; i++) {
+      const alphabet = ['ab', 'aäß€日😀 ', '0123456789,.', 'abcdefghijklmnopqrstuvwxyz'][i % 4];
+      const labels = Array.from({ length: 1 + random(40) }, () => Array.from({ length: random(30) }, () => alphabet[random(alphabet.length)]).join(''));
+      const values = labels.map(() => random(100000) / 100);
+      const shared = readShareUrl(hashOf({ l: labels, d: [{ i: 's', n: 'x', v: values }] }));
+      expect(shared?.data.labels).toEqual(labels);
+      expect(shared?.data.datasets[0].values).toEqual(values);
+    }
+  });
+
+  it('gives up on a link that unpacks to a huge text', () => {
+    const hash = hashOf({ l: ['a'.repeat(1_500_000)], d: [{ v: [1] }] });
+    expect(hash.length).toBeLessThan(30_000);
+    const start = performance.now();
+    expect(readShareUrl(hash)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it('keeps settings in the range the controls allow', () => {
+    const c = { yAxisTickCount: 1e9, fontSize: 9999, strokeWidth: -5, legendPosition: 'x', xAxisRotation: 1e6, title: 'a'.repeat(9999) };
+    const expected = { yAxisTickCount: 20, fontSize: 20, strokeWidth: 1, legendPosition: 'top', xAxisRotation: 90, title: 'a'.repeat(500) };
+    expect(readShareUrl(hashOf({ l: ['a'], d: [{ v: [1] }], c }))?.config).toMatchObject(expected);
+    const file = JSON.stringify({ name: 'P', data: { labels: ['a'], datasets: [{ id: 's', name: 'S', values: [1] }] }, config: c });
+    expect(parseProjectFile(file)?.config).toMatchObject(expected);
   });
 
   it.each(['', '#c=', '#c=%%%', '#other', hashOf({ l: [], d: [] })])('ignores %j', hash => {

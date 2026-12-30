@@ -62,7 +62,7 @@ export class ImportError extends Error {
 export const generateId = () => Math.random().toString(36).substring(2, 9);
 
 /** Far beyond any chart; keeps a broken or hostile file from freezing the tab. */
-const MAX_CELLS = 1_000_000;
+export const MAX_CELLS = 1_000_000;
 
 const checkSize = (rows: number, columns: number) => {
   if (rows * columns > MAX_CELLS) throw new ImportError('tooLarge');
