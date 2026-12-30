@@ -9,8 +9,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
-        display: ["Barlow Semi Condensed", "Arial Narrow", "system-ui", "sans-serif"],
+        sans: ["Geist Variable", "system-ui", "sans-serif"],
+        // Exported pictures carry Inter with them, so charts are measured in Inter.
+        chart: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
       },
       screens: { xs: "475px" },
       colors: {
@@ -34,7 +35,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        sheet: "0 1px 2px hsl(197 53% 9% / 0.08), 0 12px 32px -12px hsl(197 53% 9% / 0.18)",
+        sheet: "0 1px 2px hsl(222 24% 9% / 0.04), 0 4px 16px -6px hsl(222 24% 9% / 0.08)",
+        float: "0 2px 6px -2px hsl(222 24% 9% / 0.08), 0 32px 64px -24px hsl(222 24% 9% / 0.28)",
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },

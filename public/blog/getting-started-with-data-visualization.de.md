@@ -1,27 +1,27 @@
-Ein Diagramm ist gut, wenn jemand ohne Kenntnis der Zahlen die Aussage sofort sieht. Fünf Dinge machen den größten Unterschied.
+Fünf Tipps, damit auch jemand Ihr Diagramm versteht, der die Zahlen nicht kennt.
 
 ## Sagen Sie es im Titel
 
-„Besuche pro Tag“ beschreibt die Tabelle. „Die Bibliothek ist donnerstags am vollsten“ sagt, worauf man achten soll. Einheit und Zeitraum gehören in den Untertitel.
+Schreiben Sie „Die Bibliothek ist donnerstags am vollsten“ statt „Besuche pro Tag“. Dann weiß man gleich, worauf man achten soll. Einheit und Zeitraum gehören in den Untertitel.
 
 ## Lassen Sie etwas weg
 
 Nicht jede Spalte muss ins Diagramm. Geht es um die Entwicklung einer Region, lenken die anderen elf nur ab. Zwei einfache Diagramme sind besser als eines, das alles zeigt.
 
-## Farbe braucht einen Grund
+## Sparsam mit Farbe
 
-Eine Datenreihe braucht eine Farbe. Eine zweite sollte etwas bedeuten: eine andere Gruppe oder den einen Wert, um den es geht. Verlassen Sie sich nicht allein auf Rot und Grün, denn viele Menschen können beides nicht unterscheiden.
+Für eine Datenreihe reicht eine Farbe. Mit einer zweiten heben Sie eine andere Gruppe oder einen wichtigen Wert hervor. Verlassen Sie sich nicht allein auf Rot und Grün, denn viele Menschen können beides nicht unterscheiden.
 
-## Schreiben Sie an die Daten
+## Beschriften Sie direkt
 
 Eine Beschriftung an der Linie ist schneller gelesen als eine Legende. Gibt es nur wenige Säulen, schreiben Sie die Werte daran und lassen die Rasterlinien weg.
 
-## Bleiben Sie ehrlich
+## Verfälschen Sie nichts
 
-Säulen beginnen bei null. Fehlende Werte bleiben als Lücke sichtbar. Die Quelle steht unter dem Diagramm, damit andere sie prüfen können.
+Lassen Sie Säulen bei null beginnen und fehlende Werte als Lücke stehen. Nennen Sie die Quelle unter dem Diagramm, damit andere die Zahlen prüfen können.
 
-## Ein kleiner Test
+## Zum Schluss testen
 
-Schauen Sie Ihr Diagramm fünf Sekunden an und dann weg. Was ist hängen geblieben? Genau das nehmen auch andere mit. Ist es nicht Ihre Aussage, fangen Sie beim Titel an.
+Schauen Sie Ihr Diagramm fünf Sekunden an und dann weg. Wenn die Aussage nicht hängen geblieben ist, ändern Sie zuerst den Titel.
 
 [Mit der eigenen Tabelle ausprobieren](/app) oder lesen, [welches Diagramm zu welcher Frage passt](/blog/choosing-right-chart-type).

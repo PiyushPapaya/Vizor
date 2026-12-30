@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Columns from '@/components/site/Columns';
 import PasteDemo from '@/components/site/PasteDemo';
 import SiteFooter from '@/components/site/SiteFooter';
 import SiteHeader from '@/components/site/SiteHeader';
@@ -35,94 +36,85 @@ export default function Landing() {
   // Read by the real importer, so this table can never claim more than it does.
   const read = interpret({ name: '', rows: [['', 'x'], ...HARD_CELLS.map((cell, i) => [`${i}`, cell])] }, { decimal: ',', hasHeader: true, labelColumn: 0 }).data.datasets[0].values;
   const faq = t('landing.faq.items', { returnObjects: true }) as { q: string; a: string }[];
-  const others = t('landing.others.items', { returnObjects: true }) as { need: string; use: string }[];
+
+  const h2 = 'text-3xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl';
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh bg-card">
       <SiteHeader />
       <main id="content">
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:pb-24">
-          <h1 className="max-w-[18ch] font-display text-[2.6rem] font-semibold leading-[1.04] sm:text-6xl lg:text-7xl">{t('landing.title')}</h1>
-          <p className="mt-4 max-w-[56ch] text-lg text-muted-foreground">{t('landing.lead')}</p>
-          <div className="mt-8 sm:mt-10"><PasteDemo /></div>
+        <section className="overflow-hidden">
+          <div className="mx-auto grid max-w-6xl items-end gap-x-12 gap-y-6 px-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[8fr_4fr]">
+            <h1 className="max-w-[16ch] text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-[5rem]">{t('landing.title')}</h1>
+            <p className="max-w-[44ch] text-lg leading-relaxed text-muted-foreground lg:pb-2">{t('landing.lead')}</p>
+          </div>
+          <PasteDemo />
         </section>
 
-        <section className="border-y bg-secondary/60">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-            <h2 className="max-w-[22ch] font-display text-3xl font-semibold sm:text-5xl">{t('landing.use.title')}</h2>
-            <p className="mb-10 mt-3 max-w-[60ch] text-muted-foreground">{t('landing.use.text')}</p>
-            <WhenNear className="min-h-[60rem]"><InUse /></WhenNear>
+        <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-32">
+          <h2 className={`max-w-[22ch] ${h2}`}>{t('landing.use.title')}</h2>
+          <p className="mb-12 mt-4 max-w-[60ch] text-lg leading-relaxed text-muted-foreground">{t('landing.use.text')}</p>
+          <WhenNear className="min-h-[60rem]"><InUse /></WhenNear>
+        </section>
+
+        <section className="border-y bg-muted">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-32">
+            <div>
+              <h2 className={h2}>{t('landing.read.title')}</h2>
+              <p className="mt-5 max-w-[60ch] leading-relaxed text-muted-foreground">{t('landing.read.text')}</p>
+            </div>
+            <div className="overflow-hidden rounded-2xl border bg-card shadow-float">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b text-sm text-muted-foreground">
+                    <th scope="col" className="w-1/2 border-r px-6 py-3 font-medium">{t('landing.read.cell')}</th>
+                    <th scope="col" className="px-6 py-3 text-right font-medium">{t('landing.read.value')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {HARD_CELLS.map((cell, i) => (
+                    <tr key={cell} className="border-b last:border-b-0">
+                      <td className="border-r px-6 py-3.5 text-muted-foreground">{cell}</td>
+                      <td className="px-6 py-3.5 text-right font-medium">{read[i] === null ? <span className="rounded-md bg-warning/10 px-2 py-1 text-sm text-warning">{t('landing.read.gap')}</span> : read[i]!.toLocaleString(locale)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:py-24">
-          <div>
-            <h2 className="font-display text-3xl font-semibold sm:text-5xl">{t('landing.read.title')}</h2>
-            <p className="mt-4 max-w-[60ch] leading-relaxed text-muted-foreground">{t('landing.read.text')}</p>
-            <p className="mt-4 max-w-[60ch] leading-relaxed text-muted-foreground">{t('landing.read.formats')}</p>
-          </div>
-          <table className="w-full self-start text-left">
-            <thead>
-              <tr className="border-b-2 border-foreground text-sm">
-                <th scope="col" className="py-2 font-semibold">{t('landing.read.cell')}</th>
-                <th scope="col" className="py-2 text-right font-semibold">{t('landing.read.value')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {HARD_CELLS.map((cell, i) => (
-                <tr key={cell} className="border-b">
-                  <td className="py-3">{cell}</td>
-                  <td className="py-3 text-right font-medium">{read[i] === null ? <span className="text-warning">{t('landing.read.gap')}</span> : read[i]!.toLocaleString(locale)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="bg-[#075965] text-white dark:bg-[#0B4149]">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:py-20">
-            <h2 className="font-display text-3xl font-semibold sm:text-5xl">{t('landing.privacy.title')}</h2>
-            <div className="max-w-[60ch] space-y-4 leading-relaxed">
-              <p>{t('landing.privacy.text')}</p>
+        <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:pt-32">
+          <div className="dark grid gap-8 rounded-3xl bg-[#0D1017] px-6 py-12 text-foreground ring-1 ring-border sm:px-12 sm:py-16 lg:grid-cols-2 lg:gap-20 lg:px-16 lg:py-24">
+            <h2 className={`max-w-[12ch] ${h2} lg:text-6xl`}>{t('landing.privacy.title')}</h2>
+            <div className="max-w-[60ch] space-y-4 self-end leading-relaxed text-muted-foreground">
+              <p className="text-foreground">{t('landing.privacy.text')}</p>
               <p>{t('landing.privacy.share')}</p>
-              <p><Link to="/privacy" className="underline underline-offset-4">{t('landing.privacy.more')}</Link></p>
+              <p><Link to="/privacy" className="text-foreground underline decoration-muted-foreground underline-offset-4 hover:decoration-foreground">{t('landing.privacy.more')}</Link></p>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-20 lg:py-24">
-          <div>
-            <h2 className="font-display text-3xl font-semibold">{t('landing.others.title')}</h2>
-            <p className="mt-3 max-w-[60ch] text-muted-foreground">{t('landing.others.text')}</p>
-            <dl className="mt-6 divide-y border-y text-sm">
-              {others.map(item => (
-                <div key={item.need} className="grid gap-1 py-3 sm:grid-cols-[1fr_1fr] sm:gap-4">
-                  <dt>{item.need}</dt>
-                  <dd className="font-medium">{item.use}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div>
-            <h2 className="font-display text-3xl font-semibold">{t('landing.faq.title')}</h2>
-            <div className="mt-6 divide-y border-y">
-              {faq.map(item => (
-                <details key={item.q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
-                    {item.q}<span aria-hidden="true" className="text-xl leading-none text-primary group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="max-w-[65ch] pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
-                </details>
-              ))}
-            </div>
+        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-20 lg:py-32">
+          <h2 className={h2}>{t('landing.faq.title')}</h2>
+          <div className="divide-y border-y">
+            {faq.map(item => (
+              <details key={item.q} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
+                  {item.q}<Plus aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="max-w-[65ch] pb-5 leading-relaxed text-muted-foreground">{item.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        <section className="border-t">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6">
-            <h2 className="max-w-[24ch] font-display text-3xl font-semibold sm:text-4xl">{t('landing.end')}</h2>
-            <Button asChild size="lg"><Link to="/app">{t('site.open')}<ArrowRight aria-hidden="true" /></Link></Button>
+        <section className="relative isolate overflow-hidden border-t">
+          <div className="mx-auto max-w-6xl px-4 pb-56 pt-20 sm:px-6 lg:pb-72 lg:pt-28">
+            <h2 className={`max-w-[18ch] ${h2} lg:text-6xl`}>{t('landing.end')}</h2>
+            <Button asChild size="lg" className="mt-8"><Link to="/app">{t('site.open')}<ArrowRight aria-hidden="true" /></Link></Button>
           </div>
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-44 [--clear:0rem] [--range:8rem] lg:h-60 lg:[--range:12rem]"><Columns values={[2, 3, 2.4, 4, 5, 4.4, 6.5, 8, 7.2, 10]} /></div>
         </section>
       </main>
       <SiteFooter />

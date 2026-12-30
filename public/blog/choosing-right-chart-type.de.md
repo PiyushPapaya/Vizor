@@ -1,4 +1,4 @@
-Am Anfang steht die Frage, die das Diagramm beantworten soll. Der Typ ergibt sich meist daraus.
+Überlegen Sie zuerst, welche Frage das Diagramm beantworten soll. Danach ist die Wahl meist einfach.
 
 ## Was ist größer?
 
@@ -8,7 +8,7 @@ Sortieren Sie nach Größe, außer die Beschriftungen haben eine eigene Reihenfo
 
 ## Wie hat es sich verändert?
 
-Nehmen Sie eine Linie, wenn die Beschriftungen zeitlich aufeinander folgen. Eine Linie sagt, dass die Punkte zusammengehören und dazwischen etwas passiert ist. Für Produkte oder Städte passt sie nicht.
+Nehmen Sie eine Linie, wenn die Beschriftungen zeitlich aufeinander folgen. Für Produkte oder Städte passt sie nicht, weil es zwischen zwei Städten keinen Verlauf gibt.
 
 Bis zu vier Linien lassen sich gut verfolgen. Bei mehr hilft es, eine hervorzuheben und die übrigen grau zu zeichnen oder mehrere kleine Diagramme zu machen.
 
@@ -30,4 +30,4 @@ Ein Wasserfall zeigt den Anfangswert, alles, was dazukam oder wegfiel, und das E
 
 ## Im Zweifel
 
-Nehmen Sie Säulen. Sie sind vertraut und selten falsch. Zeigen Sie das Diagramm dann jemandem, der die Zahlen nicht kennt, und fragen Sie, was daraus hervorgeht. Ist die Antwort nicht Ihre Aussage, ändern Sie das Diagramm und nicht die Erklärung.
+Nehmen Sie Säulen. Die kann fast jeder lesen. Zeigen Sie das Diagramm dann jemandem, der die Zahlen nicht kennt, und fragen Sie, was darauf zu sehen ist. Kommt etwas anderes heraus, als Sie sagen wollten, ändern Sie das Diagramm.

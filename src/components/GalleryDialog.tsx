@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import ChartRenderer from '@/components/charts/ChartRenderer';
-import { ChartConfig, DEFAULT_CHART_CONFIG } from '@/types/chart';
+import ChartThumb from '@/components/charts/ChartThumb';
+import { ChartConfig } from '@/types/chart';
 import { getExamples, type Example } from '@/lib/examples';
 import { getStyles, removeStyle, type SavedStyle } from '@/lib/saved-styles';
 
@@ -46,11 +46,9 @@ export default function GalleryDialog({ hasChart, onExample, onStyle, onClose }:
           <h3 className="text-sm font-semibold">{t('start.examples')}</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {getExamples(i18n.language).map(example => (
-              <button key={example.id} type="button" onClick={() => onExample(example)} className="group rounded-md border bg-card p-3 text-left hover:border-primary">
-                <span className="block h-40" aria-hidden="true">
-                  <ChartRenderer data={example.data} still config={{ ...DEFAULT_CHART_CONFIG, ...example.config, title: '', subtitle: '', fontSize: 10 }} />
-                </span>
-                <span className="mt-3 block text-sm font-medium group-hover:text-primary">{example.config.title}</span>
+              <button key={example.id} type="button" onClick={() => onExample(example)} className="rounded-xl border bg-card p-4 text-left transition-colors hover:border-input hover:bg-accent">
+                <ChartThumb data={example.data} config={example.config} className="block h-32" />
+                <span className="mt-3 block text-sm font-medium">{example.config.title}</span>
               </button>
             ))}
           </div>

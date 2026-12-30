@@ -1,4 +1,4 @@
-## Tabelle hineinbringen
+## Tabelle einfügen
 
 Zellen in Excel, Google Sheets oder LibreOffice markieren, kopieren und in Vizor einfügen. Das geht auf der Startseite der App und jederzeit später mit Strg+V.
 
@@ -23,7 +23,7 @@ Im Menü unter „Aus dem Web laden“ stehen Links zu Dateien, freigegebene Goo
 
 ## Diagramm wählen
 
-Vizor schlägt einen Typ vor. Unter „Diagramm“ sind alle vierzehn nach Aufgabe sortiert.
+Vizor wählt einen passenden Typ. Unter „Typ“ stehen oben Vorschläge als Vorschau mit Ihren Zahlen, darunter alle vierzehn nach Aufgabe sortiert.
 
 Kreis, Ring, Trichter, Kacheln, Radialbalken und Wasserfall zeigen immer nur eine Datenreihe. Gibt es mehrere, erscheint über dem Diagramm eine Auswahl.
 
@@ -31,16 +31,24 @@ Bei der Streuung ist die erste Datenreihe die waagerechte Achse, bei Blasen best
 
 ## Gestalten
 
-- **Texte:** Titel, Untertitel, Quelle und Achsentitel. Sie sind Teil des Bildes.
-- **Farben:** Eine Palette für alles. Einzelne Datenreihen färben Sie unter „Daten“.
+Am schnellsten geht es direkt im Diagramm: Ein Klick auf Titel, Untertitel oder Quelle ändert den Text, ein Klick auf eine Säule, Linie oder die Legende die Farbe.
+
+Unter „Gestaltung“ steht das Häufige oben, alles Weitere unter „Mehr Einstellungen“.
+
+- **Texte:** Titel, Untertitel, Quelle und Achsentitel. Alles davon wird mit exportiert.
+- **Farben:** Eine Palette für alles. Einzelne Datenreihen färben Sie im Diagramm oder unter „Daten“.
 - **Zahlen:** Währung, Prozent, Nachkommastellen und Werte direkt im Diagramm.
 - **Markierungen:** Linien und Bereiche für Ziele oder Ereignisse.
 
 Unter „Gestaltung merken“ im Menü wird das Aussehen als eigener Stil gespeichert.
 
+### Format
+
+Über dem Diagramm lässt sich das Format wählen, zum Beispiel Folie, Dokument oder Quadrat. Die Fläche zeigt dann genau das Bild, das exportiert wird.
+
 ## Daten bearbeiten
 
-In der Ansicht „Tabelle“ lässt sich jede Zelle ändern. Unter „Daten“ gibt es Sortieren, Runden, Lücken füllen, gleiche Beschriftungen zusammenzählen und Zeilen auswählen.
+In der Ansicht „Tabelle“ lässt sich jede Zelle ändern. Auf großen Bildschirmen zeigt „Nebeneinander“ Tabelle und Diagramm zugleich. Unter „Daten“ gibt es Sortieren, Runden, Lücken füllen, gleiche Beschriftungen zusammenzählen und Zeilen auswählen.
 
 ### Neue Zahlen, gleiches Aussehen
 

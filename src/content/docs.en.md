@@ -1,4 +1,4 @@
-## Bring in a table
+## Add a table
 
 Select cells in Excel, Google Sheets or LibreOffice, copy them and paste them into Vizor. This works on the start screen and at any later time with Ctrl+V.
 
@@ -23,7 +23,7 @@ The menu entry “Load from the web” covers links to files, shared Google Shee
 
 ## Pick a chart
 
-Vizor suggests a type. All fourteen are under “Chart”, grouped by task.
+Vizor picks a type that suits. Under “Type”, suggestions come first as previews with your numbers, followed by all fourteen grouped by task.
 
 Pie, donut, funnel, treemap, radial bar and waterfall always show a single series. If there are several, a selector appears above the chart.
 
@@ -31,16 +31,24 @@ In a scatter chart the first series is the horizontal axis. In a bubble chart th
 
 ## Style it
 
-- **Text:** title, subtitle, source and axis titles. They are part of the picture.
-- **Colours:** one palette for everything. Colour individual series under “Data”.
+The quickest way is in the chart itself: click the title, subtitle or source to change the text, or a column, a line or the legend to change its colour.
+
+Under “Style” the common settings come first. Everything else is under “More settings”.
+
+- **Text:** title, subtitle, source and axis titles. All of it is exported with the chart.
+- **Colours:** one palette for everything. Colour individual series in the chart or under “Data”.
 - **Numbers:** currency, percent, decimals and values inside the chart.
 - **Markers:** lines and ranges for targets or events.
 
 “Save this style” in the menu keeps the appearance as a style of your own.
 
+### Format
+
+Choose a format above the chart, such as slide, document or square. The canvas then shows exactly the picture that will be exported.
+
 ## Edit the data
 
-Every cell can be changed in the “Table” view. Under “Data” you can sort, round, fill gaps, add up rows with the same label and choose rows.
+Every cell can be changed in the “Table” view. On large screens “Side by side” shows table and chart together. Under “Data” you can sort, round, fill gaps, add up rows with the same label and choose rows.
 
 ### New numbers, same look
 

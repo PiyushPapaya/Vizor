@@ -1,4 +1,4 @@
-Start with the question your chart should answer. The type usually follows from it.
+First decide which question the chart should answer. After that, the choice is usually easy.
 
 ## Which one is bigger?
 
@@ -8,7 +8,7 @@ Sort them by size unless the labels have an order of their own, such as months o
 
 ## How did it change?
 
-Use a line when the labels follow each other in time. A line says that the points belong together and that something happened in between. Do not use it for products or cities.
+Use a line when the labels follow each other in time. Do not use it for products or cities, because nothing runs from one city to the next.
 
 Up to four lines are easy to follow. With more than that, highlight one and draw the rest in grey, or make several small charts.
 
@@ -30,4 +30,4 @@ A waterfall shows a starting value, everything that was added or taken away, and
 
 ## If you are unsure
 
-Take columns. They are familiar and rarely wrong. Then show the chart to someone who does not know the numbers and ask what they read from it. If the answer is not your point, change the chart, not the explanation.
+Use columns. Almost everyone can read them. Then show the chart to someone who does not know the numbers and ask what they read from it. If they read something other than what you meant, change the chart.

@@ -7,7 +7,8 @@ import StartScreen from '@/components/StartScreen';
 import DataPanel, { applyFilter, type RowFilter } from '@/components/DataPanel';
 import DataTable from '@/components/DataTable';
 import StylePanel from '@/components/StylePanel';
-import ChartRenderer from '@/components/charts/ChartRenderer';
+import ChartFigures from '@/components/ChartFigures';
+import ChartStage from '@/components/charts/ChartStage';
 import ChartTypeSelector from '@/components/charts/ChartTypeSelector';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
@@ -19,11 +20,13 @@ import { ChartConfig, ChartData, ChartType, Project } from '@/types/chart';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useHistory } from '@/hooks/useHistory';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { trackEvent } from '@/lib/analytics';
 import { SINGLE_SERIES_TYPES, suggestChartType } from '@/lib/chart-suggest';
 import { carryOver } from '@/lib/data-tools';
 import { getExamples, type Example } from '@/lib/examples';
-import { formatValue } from '@/lib/format';
+import { SIZES, type Size } from '@/lib/formats';
+import { recolor, type ColorTarget } from '@/lib/palette';
 import { createNewProject, getProject, getProjects, parseProjectFile, saveProject } from '@/lib/project-storage';
 import { saveStyle } from '@/lib/saved-styles';
 import { updateMetaTags } from '@/lib/seo';
@@ -41,7 +44,11 @@ const FeedbackDialog = lazy(() => import('@/components/FeedbackDialog'));
 const AccessibilitySettings = lazy(() => import('@/components/AccessibilitySettings'));
 const CommandPalette = lazy(() => import('@/components/CommandPalette'));
 
+const panelTab = 'h-full rounded-none border-b-2 border-transparent px-0 data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none';
+
 const LAST_PROJECT = 'vizor-last-project';
+const FORMAT = 'vizor-format';
+const FORMATS = ['free', ...Object.keys(SIZES)] as ('free' | Size)[];
 const NO_FILTER: RowFilter = { hidden: [] };
 
 const hasData = (project: Project) => project.data.labels.length > 0 && project.data.datasets.length > 0;
@@ -70,7 +77,15 @@ export default function Index() {
   const active = hasData(project);
 
   const [tab, setTab] = useState('type');
-  const [view, setView] = useState<'chart' | 'table'>('chart');
+  const [chosenView, setView] = useState<'chart' | 'table' | 'both'>('chart');
+  const roomForBoth = useMediaQuery('(min-width: 1280px)');
+  const view = chosenView === 'both' && !roomForBoth ? 'chart' : chosenView;
+  const [format, setFormat] = useState(() => {
+    const stored = localStorage.getItem(FORMAT) as 'free' | Size;
+    // On a phone a whole slide would be too small to work on.
+    return FORMATS.includes(stored) ? stored : window.innerWidth >= 1024 ? 'slide' : 'free';
+  });
+  const [moreStyle, setMoreStyle] = useState(false);
   const [dialog, setDialog] = useState<HeaderDialog | 'commands' | null>(null);
   const [pending, setPending] = useState<ImportSource | null>(null);
   const [filter, setFilter] = useState<RowFilter>(NO_FILTER);
@@ -94,6 +109,7 @@ export default function Index() {
 
   useEffect(() => updateMetaTags({ title: t('seo.app.title'), description: t('seo.app.description'), path: '/app' }), [t]);
   useEffect(() => localStorage.setItem(LAST_PROJECT, active ? project.id : ''), [active, project.id]);
+  useEffect(() => localStorage.setItem(FORMAT, format), [format]);
   useEffect(() => { setFilter(NO_FILTER); }, [project.id]);
 
   /** Puts another project on the desk. The old one is saved, and undo brings it back. */
@@ -101,7 +117,7 @@ export default function Index() {
     if (hasData(project)) saveProject({ ...project });
     set(next);
     if (!keepLive) setLive(null);
-    setView('chart');
+    setView(v => (v === 'both' ? v : 'chart'));
     setDialog(null);
     setPending(null);
   }, [project, set]);
@@ -109,6 +125,9 @@ export default function Index() {
   const setData = useCallback((next: ChartData, kind?: string) => set(p => ({ ...p, data: next }), kind), [set]);
   const setConfig = useCallback((patch: Partial<ChartConfig>) =>
     set(p => ({ ...p, config: { ...p.config, ...patch } }), `config-${Object.keys(patch).join()}`), [set]);
+
+  const setColor = useCallback((target: ColorTarget, color: string) =>
+    set(p => recolor(p, target, color), `color-${'series' in target ? target.series : target.row}`), [set]);
 
   /* ---------- Import ---------- */
 
@@ -208,6 +227,7 @@ export default function Index() {
       { id: 'save', label: t('header.save'), run: () => { manualSave(); toast.success(t('header.saved')); }, shortcut: { key: 's', ctrl: true } },
       { id: 'new', label: t('header.new'), run: startNew },
       { id: 'view', label: t(view === 'chart' ? 'view.table' : 'view.chart'), run: () => setView(view === 'chart' ? 'table' : 'chart') },
+      ...(roomForBoth && view !== 'both' ? [{ id: 'both', label: t('view.both'), run: () => setView('both') }] : []),
     ] : []),
     { id: 'projects', label: t('header.projects'), run: () => openDialog('projects'), shortcut: { key: 'o', ctrl: true } },
     { id: 'undo', label: t('common.undo'), run: undo, shortcut: { key: 'z', ctrl: true } },
@@ -229,9 +249,8 @@ export default function Index() {
   const filtered = shown.labels.length !== data.labels.length;
   const visible = data.datasets.filter(ds => ds.visible);
   const main = visible.find(ds => ds.id === config.seriesId) ?? visible[0];
-  const oneOfMany = SINGLE_SERIES_TYPES.includes(config.type) && visible.length > 1;
-  const shownMain = shown.datasets.find(ds => ds.id === main?.id);
-  const numbers = (shownMain?.values ?? []).filter((v): v is number => v !== null);
+  const single = SINGLE_SERIES_TYPES.includes(config.type);
+  const figures = shown.datasets.filter(ds => (single ? ds.id === main?.id : ds.visible));
   const close = () => setDialog(null);
 
   const openExample = (example: Example) => switchTo(projectFrom(example, example.config.title ?? ''));
@@ -267,15 +286,23 @@ export default function Index() {
           <main className="flex h-[52dvh] min-w-0 shrink-0 flex-col gap-2 p-2 sm:p-4 lg:order-2 lg:h-auto lg:flex-1 lg:shrink lg:gap-3 lg:p-6">
             <h1 className="sr-only">{project.name}</h1>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <div className="inline-flex rounded-lg bg-secondary p-1" role="group" aria-label={t('view.label')}>
-                {(['chart', 'table'] as const).map(v => (
+              <div className="inline-flex rounded-lg bg-secondary p-0.5" role="group" aria-label={t('view.label')}>
+                {(roomForBoth ? (['chart', 'table', 'both'] as const) : (['chart', 'table'] as const)).map(v => (
                   <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-                    className={`rounded-md px-3 py-1 text-sm font-medium ${view === v ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                    className={`rounded-md px-3 py-1 text-[0.8125rem] font-medium transition-colors ${view === v ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
                     {t(`view.${v}`)}
                   </button>
                 ))}
               </div>
-              {view === 'chart' && oneOfMany && (
+              {view !== 'table' && (
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="hidden text-muted-foreground sm:inline">{t('export.size')}</span>
+                  <select className="field h-8 w-auto py-0 pr-7" aria-label={t('export.size')} value={format} onChange={e => setFormat(e.target.value as typeof format)}>
+                    {FORMATS.map(f => <option key={f} value={f}>{f === 'free' ? t('view.free') : t(`export.sizes.${f}`)}</option>)}
+                  </select>
+                </label>
+              )}
+              {view !== 'table' && single && visible.length > 1 && (
                 <label className="flex min-w-0 items-center gap-2 text-sm">
                   <span className="hidden text-muted-foreground sm:inline">{t('view.oneSeries')}</span>
                   <select className="field h-8 w-auto max-w-40 py-0 pr-7" aria-label={t('view.oneSeries')} value={main.id} onChange={e => setConfig({ seriesId: e.target.value })}>
@@ -296,36 +323,32 @@ export default function Index() {
               )}
             </div>
 
-            <div data-chart-container className="min-h-0 flex-1 rounded-lg border bg-card p-3 shadow-sheet sm:p-6">
-              {view === 'chart'
-                ? <ErrorBoundary key={config.type}><ChartRenderer data={shown} config={config} /></ErrorBoundary>
-                : <DataTable key={project.id} data={data} onChange={setData} />}
+            <div className="flex min-h-0 flex-1 gap-4">
+              {view !== 'table' && (
+                <div className="flex min-h-0 min-w-0 flex-[3] flex-col overflow-hidden rounded-xl border bg-card shadow-sheet">
+                  <div data-chart-container className={`min-h-0 flex-1 ${format === 'free' ? 'p-3 sm:p-6 lg:p-8' : 'bg-secondary/60 p-3 lg:p-5'}`}>
+                    <ErrorBoundary key={config.type}><ChartStage data={shown} config={config} format={format} onText={setConfig} onColor={setColor} /></ErrorBoundary>
+                  </div>
+                  <ChartFigures data={shown} series={figures} config={config} swatches={!single} />
+                </div>
+              )}
+              {view !== 'chart' && (
+                <div className="min-h-0 min-w-0 flex-[2] rounded-xl border bg-card p-3 shadow-sheet lg:p-4">
+                  <DataTable key={project.id} data={data} onChange={setData} />
+                </div>
+              )}
             </div>
-
-            {view === 'chart' && numbers.length > 1 && (
-              <dl className="hidden flex-wrap gap-x-6 gap-y-1 text-sm lg:flex">
-                <dt className="font-medium">{main.name}</dt>
-                {([
-                  ['sum', numbers.reduce((a, b) => a + b, 0)],
-                  ['average', numbers.reduce((a, b) => a + b, 0) / numbers.length],
-                  ['min', numbers.reduce((a, b) => Math.min(a, b))],
-                  ['max', numbers.reduce((a, b) => Math.max(a, b))],
-                ] as const).map(([key, value]) => (
-                  <dd key={key} className="text-muted-foreground">{t(`stats.${key}`)} <span className="tabular-nums text-foreground">{formatValue(value, config, locale)}</span></dd>
-                ))}
-              </dl>
-            )}
           </main>
 
-          <Tabs asChild value={tab} onValueChange={setTab}><aside aria-label={t('panels.label')} className="flex min-h-0 w-full flex-1 flex-col border-t bg-card lg:order-1 lg:w-80 lg:flex-none lg:border-r lg:border-t-0">
-            <TabsList className="m-2 grid grid-cols-3 lg:m-3">
-              <TabsTrigger value="type">{t('panels.type')}</TabsTrigger>
-              <TabsTrigger value="style">{t('panels.style')}</TabsTrigger>
-              <TabsTrigger value="data">{t('panels.data')}</TabsTrigger>
+          <Tabs asChild value={tab} onValueChange={setTab}><aside aria-label={t('panels.label')} className="flex min-h-0 w-full flex-1 flex-col border-t bg-card lg:order-1 lg:w-[19.5rem] lg:flex-none lg:border-r lg:border-t-0">
+            <TabsList className="h-12 shrink-0 justify-start gap-6 rounded-none border-b bg-transparent p-0 px-4 lg:px-5">
+              <TabsTrigger className={panelTab} value="type">{t('panels.type')}</TabsTrigger>
+              <TabsTrigger className={panelTab} value="style">{t('panels.style')}</TabsTrigger>
+              <TabsTrigger className={panelTab} value="data">{t('panels.data')}</TabsTrigger>
             </TabsList>
-            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-8 lg:px-4">
-              <TabsContent value="type"><ChartTypeSelector selected={config.type} onSelect={type => setConfig({ type })} /></TabsContent>
-              <TabsContent value="style"><StylePanel key={project.id} data={data} config={config} onChange={setConfig} /></TabsContent>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-3 lg:px-5">
+              <TabsContent value="type"><ChartTypeSelector data={shown} config={config} onSelect={type => setConfig({ type })} /></TabsContent>
+              <TabsContent value="style"><StylePanel key={project.id} data={data} config={config} onChange={setConfig} more={moreStyle} onMore={setMoreStyle} /></TabsContent>
               <TabsContent value="data">
                 <DataPanel key={project.id} data={data} config={config} filter={filter} onChange={setData} onFilter={setFilter} onReplace={() => replaceInput.current?.click()} />
                 <Button variant="link" size="sm" className="mt-4 px-0" onClick={() => setView('table')}>{t('data.editTable')}</Button>
@@ -339,7 +362,7 @@ export default function Index() {
 
       <Suspense fallback={null}>
         {pending && <ImportDialog source={pending} canUpdate={active} onConfirm={finishImport} onClose={() => { setPending(null); if (!active) setLive(null); }} />}
-        {dialog === 'export' && <ExportDialog data={shown} config={config} onClose={close} />}
+        {dialog === 'export' && <ExportDialog data={shown} config={config} size={format === 'free' ? 'slide' : format} onSize={setFormat} onClose={close} />}
         {dialog === 'projects' && <ProjectsDialog currentId={project.id} onOpen={p => switchTo(p)} onClose={close} />}
         {dialog === 'gallery' && <GalleryDialog hasChart={active} onExample={openExample} onStyle={style => { setConfig(style); close(); }} onClose={close} />}
         {dialog === 'web' && <WebImportDialog onLoaded={(source, next) => { setLive(next); importSource(source); }} onClose={close} />}

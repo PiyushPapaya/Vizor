@@ -25,7 +25,7 @@
   },
   "panels": {
     "label": "Einstellungen",
-    "type": "Diagramm",
+    "type": "Typ",
     "style": "Gestaltung",
     "data": "Daten"
   },
@@ -33,9 +33,13 @@
     "label": "Ansicht",
     "chart": "Diagramm",
     "table": "Tabelle",
-    "oneSeries": "Gezeigte Datenreihe"
+    "oneSeries": "Gezeigte Datenreihe",
+    "both": "Nebeneinander",
+    "free": "Ans Fenster angepasst"
   },
   "stats": {
+    "label": "Kennzahlen",
+    "series": "Datenreihe",
     "sum": "Summe",
     "average": "Mittelwert",
     "min": "Kleinster Wert",
@@ -58,6 +62,7 @@
     "waterfall": "Wasserfall"
   },
   "typeGroups": {
+    "suggested": "Passt zu Ihrer Tabelle",
     "compare": "Werte vergleichen",
     "trend": "Verlauf zeigen",
     "parts": "Anteile und Stufen",
@@ -73,11 +78,16 @@
     "aria": "{{type}}: {{title}}. {{rows}} Zeilen. Alle Werte stehen in der Ansicht „Tabelle“.",
     "partsSkipped_one": "Ein Wert fehlt, ist null oder negativ und kann hier nicht als Anteil gezeigt werden.",
     "partsSkipped_other": "{{count}} Werte fehlen, sind null oder negativ und können hier nicht als Anteil gezeigt werden.",
-    "sampled": "Lange Tabelle: Das Diagramm zeigt {{shown}} gleichmäßig verteilte von {{total}} Zeilen."
+    "sampled": "Lange Tabelle: Das Diagramm zeigt {{shown}} gleichmäßig verteilte von {{total}} Zeilen.",
+    "addTitle": "Titel hinzufügen",
+    "changeText": "{{label}} ändern: {{text}}",
+    "clickToEdit": "Zum Ändern klicken",
+    "changeColor": "Farbe von {{name}} ändern",
+    "ownColor": "Eigene Farbe"
   },
   "start": {
     "title": "Tabelle einfügen",
-    "intro": "Zellen in Excel, Google Sheets oder LibreOffice markieren, kopieren und hier einfügen. Vizor schlägt ein passendes Diagramm vor.",
+    "intro": "Zellen in Excel oder Google Sheets kopieren und hier einfügen. Vizor schlägt ein passendes Diagramm vor.",
     "pasteLabel": "Tabelle zum Einfügen",
     "placeholder": "Hier einfügen oder eine Datei hierher ziehen",
     "drop": "Datei loslassen",
@@ -85,7 +95,7 @@
     "file": "Datei öffnen",
     "web": "Aus dem Web laden",
     "type": "Selbst eintippen",
-    "privacy": "Eingefügte Tabellen und Dateien werden nur in diesem Browser gelesen, nicht hochgeladen.",
+    "privacy": "Ihre Tabelle wird nicht hochgeladen.",
     "recent": "Zuletzt bearbeitet",
     "examples": "Mit Beispielzahlen ausprobieren"
   },
@@ -182,7 +192,6 @@
     "editTable": "Werte in der Tabelle bearbeiten"
   },
   "style": {
-    "texts": "Texte",
     "title": "Titel",
     "titleHint": "Die wichtigste Aussage",
     "subtitle": "Untertitel",
@@ -190,10 +199,11 @@
     "sourceHint": "Woher stammen die Zahlen?",
     "xTitle": "Beschriftungsachse",
     "yTitle": "Werteachse",
-    "colors": "Farben",
+    "colors": "Weitere Farben",
     "scheme": "Farbpalette",
     "schemes": {
-      "default": "Vizor",
+      "modern": "Vizor",
+      "default": "Klassisch",
       "vibrant": "Kräftig",
       "pastel": "Pastell",
       "monochrome": "Einfarbig",
@@ -208,7 +218,7 @@
     "colorN": "Farbe {{n}}",
     "background": "Hintergrund",
     "noBackground": "Ohne Hintergrund",
-    "numbers": "Zahlen",
+    "numbers": "Zahlen im Detail",
     "format": "Darstellung",
     "formats": {
       "number": "Zahl",
@@ -286,7 +296,8 @@
       "value": "Linie bei einem Wert",
       "row": "Linie bei einer Zeile",
       "range": "Wertebereich"
-    }
+    },
+    "more": "Mehr Einstellungen"
   },
   "export": {
     "title": "Diagramm exportieren",
@@ -447,12 +458,12 @@
     },
     "app": {
       "title": "Diagramm erstellen / Vizor",
-      "description": "Tabelle einfügen und ein fertiges Diagramm mitnehmen."
+      "description": "Tabelle einfügen, Diagramm gestalten und als Bild speichern."
     }
   },
   "landing": {
-    "title": "Aus Ihrer Tabelle wird ein fertiges Diagramm",
-    "lead": "Einfügen, Diagramm wählen, herunterladen. Kostenlos, ohne Konto, und die Zahlen bleiben in Ihrem Browser.",
+    "title": "Tabelle einfügen, Diagramm fertig",
+    "lead": "Für Berichte, Folien und Abschlussarbeiten. Kostenlos, ohne Konto, und Ihre Tabelle wird nicht hochgeladen.",
     "tableLabel": "Ihre Tabelle hier einfügen",
     "typeLabel": "Diagrammtyp",
     "continue": "Gestalten und herunterladen",
@@ -461,88 +472,57 @@
     "sampleTitle": "Die Bibliothek ist donnerstags am vollsten",
     "sampleSubtitle": "Besuche pro Tag, Beispielzahlen",
     "use": {
-      "title": "Fertig für den Bericht und die Folie",
-      "text": "Titel, Einheit und Quelle gehören zum Bild. Die Größe passt zur Stelle, an der es landet. Jedes Beispiel lässt sich anklicken und bearbeiten."
+      "title": "Passt in den Bericht und auf die Folie",
+      "text": "14 Diagrammtypen, gespeichert als PNG, SVG oder PDF, ohne Wasserzeichen. Klicken Sie auf ein Beispiel, um es zu bearbeiten."
     },
     "report": {
       "heading": "Klima an zwei Standorten",
-      "before": "Beide Stationen zeigen denselben Verlauf, unterscheiden sich aber in der Höhe der Werte.",
+      "before": "Station B misst das ganze Jahr über niedrigere Werte.",
       "caption": "Abb. 1: Monatsmittel der Temperatur, Beispielzahlen.",
-      "after": "Im Juli fiel Station B aus. Die Linie zeigt an dieser Stelle eine Lücke und keine Null.",
-      "note": "Im Dokument, helle Fassung"
+      "after": "Im Juli fiel Station B aus, deshalb ist die Linie dort unterbrochen.",
+      "note": "Im Dokument"
     },
-    "slideNote": "Auf der Folie, dunkle Fassung",
+    "slideNote": "Auf der Folie",
     "read": {
-      "title": "Liest Tabellen, wie sie wirklich aussehen",
-      "text": "Tausenderpunkte, Währungszeichen, leere Zellen, eine Überschrift über der Tabelle: Vizor erkennt das und zeigt vor dem Zeichnen, was es verstanden hat. Was keine Zahl ist, bleibt eine sichtbare Lücke.",
-      "formats": "Möglich sind CSV, TSV, Excel, ODS und JSON oder alles, was sich aus einer Tabelle kopieren lässt.",
+      "title": "Versteht deutsche Zahlen",
+      "text": "Tausenderpunkte, Kommas, Eurozeichen und leere Zellen müssen Sie vorher nicht aufräumen. Was Vizor nicht als Zahl lesen kann, bleibt im Diagramm leer. Das geht mit kopierten Zellen, Excel, CSV, ODS und JSON.",
       "cell": "In der Tabelle",
       "value": "Gelesen als",
       "gap": "Lücke"
     },
     "privacy": {
-      "title": "Ihre Tabelle wird nicht hochgeladen",
-      "text": "Lesen, Zeichnen und Exportieren passiert auf Ihrem Gerät. Projekte liegen im Speicher Ihres Browsers. Es gibt keine Anmeldung.",
-      "share": "Beim Teilen steckt das Diagramm im Link selbst. Es liegt auf keinem Server von Vizor.",
-      "more": "Datenschutz im Einzelnen"
-    },
-    "others": {
-      "title": "Wann etwas anderes besser passt",
-      "text": "Vizor macht aus einer Tabelle ein einzelnes, sauberes Diagramm. Für diese Aufgaben gibt es bessere Werkzeuge.",
-      "items": [
-        {
-          "need": "Landkarten und interaktive Einbettung",
-          "use": "Datawrapper oder Flourish"
-        },
-        {
-          "need": "Dashboards mit vielen Quellen",
-          "use": "Power BI oder Tableau"
-        },
-        {
-          "need": "Rechnen und Auswerten",
-          "use": "Excel, danach hierher kopieren"
-        },
-        {
-          "need": "Gemeinsam gleichzeitig bearbeiten",
-          "use": "Google Sheets"
-        }
-      ]
+      "title": "Ihre Zahlen bleiben bei Ihnen",
+      "text": "Vizor liest und zeichnet Ihre Tabelle direkt im Browser. Sie wird nicht hochgeladen.",
+      "share": "Wenn Sie ein Diagramm teilen, stecken die Zahlen im Link. Sehen kann sie nur, wer den Link hat.",
+      "more": "Zum Datenschutz"
     },
     "faq": {
       "title": "Häufige Fragen",
       "items": [
         {
-          "q": "Was kostet Vizor?",
-          "a": "Nichts. Alle Funktionen, die Sie hier sehen, sind kostenlos und kommen ohne Wasserzeichen."
-        },
-        {
-          "q": "Darf ich die Diagramme beruflich oder in einer Abschlussarbeit verwenden?",
-          "a": "Ja. Die Diagramme gehören Ihnen. Eine Namensnennung ist nicht nötig."
-        },
-        {
-          "q": "Welche Diagramme gibt es?",
-          "a": "Vierzehn Typen: Säulen, Balken, Linien, Fläche, Säulen mit Linie, Kreis, Ring, Kacheln, Trichter, Radialbalken, Wasserfall, Netz, Streuung und Blasen."
+          "q": "Darf ich die Diagramme in einer Abschlussarbeit oder im Beruf verwenden?",
+          "a": "Ja, auch ohne Vizor zu nennen."
         },
         {
           "q": "Kann ich später neue Zahlen einsetzen?",
-          "a": "Ja. Neue Tabelle einfügen und „Nur Zahlen ersetzen“ wählen. Titel, Farben und Einstellungen bleiben."
+          "a": "Ja. Fügen Sie die neue Tabelle ein und wählen Sie „Nur Zahlen ersetzen“. Titel und Farben bleiben."
         },
         {
-          "q": "Was passiert, wenn ich den Browserspeicher lösche?",
-          "a": "Dann sind auch die Projekte weg, denn sie liegen nur dort. Wichtige Projekte lassen sich unter „Projekte“ als Datei sichern."
+          "q": "Wo werden meine Projekte gespeichert?",
+          "a": "Nur in Ihrem Browser. Wenn Sie dessen Websitedaten löschen, sind sie weg. Wichtige Projekte können Sie unter „Projekte“ als Datei herunterladen."
         },
         {
           "q": "Funktioniert Vizor ohne Internet?",
-          "a": "Nach dem ersten Besuch ja, solange der Browser die Seite zwischengespeichert hat. Nur das Laden aus dem Web braucht dann eine Verbindung."
+          "a": "Ja, sobald Sie die Seite einmal geöffnet haben. Nur Tabellen aus dem Web brauchen eine Verbindung."
         }
       ]
     },
-    "end": "Die nächste Tabelle ist sicher schon offen",
+    "end": "Probieren Sie es mit Ihrer eigenen Tabelle",
     "sample": "Tag\tBesuche\nMontag\t412\nDienstag\t465\nMittwoch\t498\nDonnerstag\t571\nFreitag\t387\nSamstag\t246"
   },
   "docs": {
     "title": "Anleitung",
-    "description": "Tabelle einfügen, Diagramm gestalten, exportieren und teilen: alle Funktionen von Vizor kurz erklärt."
+    "description": "So fügen Sie eine Tabelle ein, gestalten das Diagramm und speichern es."
   },
   "privacy": {
     "title": "Datenschutz",
@@ -554,20 +534,20 @@
   },
   "blog": {
     "title": "Artikel",
-    "intro": "Kurze Texte über gute Diagramme.",
+    "intro": "Kurze Anleitungen für bessere Diagramme.",
     "failed": "Der Artikel konnte nicht geladen werden. Bitte die Seite neu laden.",
     "posts": {
       "choosing-right-chart-type": {
         "title": "Welches Diagramm passt?",
-        "text": "Die Frage entscheidet, nicht der Geschmack."
+        "text": "Säulen, Linie oder Kreis: welcher Typ zu welcher Frage passt."
       },
       "csv-to-chart-in-30-seconds": {
         "title": "Von der CSV-Datei zum Diagramm",
-        "text": "Der kürzeste Weg, und was unterwegs schiefgehen kann."
+        "text": "So geht es, und das hilft bei falschen Trennzeichen, Umlauten und Zahlen."
       },
       "getting-started-with-data-visualization": {
         "title": "Ein Diagramm, das man sofort versteht",
-        "text": "Titel, Achsen, Farben: worauf es beim ersten Diagramm ankommt."
+        "text": "Fünf Tipps zu Titel, Farbe und Beschriftung."
       }
     }
   },

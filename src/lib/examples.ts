@@ -1,4 +1,4 @@
-import { ChartConfig, ChartData, CHART_COLORS } from '@/types/chart';
+import { ChartConfig, ChartData, CHART_COLORS, NEW_CHART_STYLE } from '@/types/chart';
 
 /** Invented sample tables, so that people without data at hand can try things out. */
 export interface Example {
@@ -19,7 +19,7 @@ export const getExamples = (locale: string): Example[] => {
     ? ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
     : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  return [
+  const examples: Example[] = [
     {
       id: 'sales',
       data: table(months.slice(0, 6), [
@@ -72,4 +72,5 @@ export const getExamples = (locale: string): Example[] => {
       config: { type: 'scatter', title: pick('Lernzeit und Punktzahl', 'Study time and points') },
     },
   ];
+  return examples.map(e => ({ ...e, config: { ...NEW_CHART_STYLE, ...e.config } }));
 };

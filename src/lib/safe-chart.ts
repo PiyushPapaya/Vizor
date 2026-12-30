@@ -28,7 +28,7 @@ const CHOICES: Record<string, readonly string[]> = {
 };
 const TEXTS = ['title', 'subtitle', 'source', 'seriesId', 'xAxisLabel', 'yAxisLabel', 'axisCurrency'];
 const SWITCHES = [
-  'showLegend', 'showGrid', 'showTooltip', 'animated', 'stacked', 'smooth', 'showDataLabels', 'showXAxis', 'showYAxis', 'sharedTooltip',
+  'showLegend', 'showGrid', 'showTooltip', 'animated', 'stacked', 'smooth', 'showDataLabels', 'showXAxis', 'showYAxis', 'sharedTooltip', 'fitted',
 ];
 
 const isColor = (value: unknown): value is string =>
@@ -74,7 +74,7 @@ export const safeConfig = (input: unknown): ChartConfig => {
   for (const key of TEXTS) if (typeof given[key] === 'string') config[key] = text(given[key]);
   for (const key of SWITCHES) if (typeof given[key] === 'boolean') config[key] = given[key];
   if (isColor(given.backgroundColor)) config.backgroundColor = given.backgroundColor;
-  if (Array.isArray(given.customColors)) config.customColors = given.customColors.filter(isColor).slice(0, 24);
+  if (Array.isArray(given.customColors)) config.customColors = given.customColors.filter(isColor).slice(0, 200);
   if (Array.isArray(given.annotations)) {
     config.annotations = given.annotations
       .filter(a => a && ['line', 'referenceLine', 'area'].includes(a.type) && isColor(a.color))

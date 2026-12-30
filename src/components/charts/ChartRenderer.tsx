@@ -1,4 +1,4 @@
-import { forwardRef, memo, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { forwardRef, memo, useMemo, type ReactElement } from 'react';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Funnel, FunnelChart, LabelList, Line,
   LineChart, Pie, PieChart, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, RadialBar,
@@ -6,35 +6,30 @@ import {
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { ChartConfig, ChartData } from '@/types/chart';
-import { colorAt, getPalette, seriesColor, textOn } from '@/lib/palette';
+import EditableText from '@/components/charts/EditableText';
+import { useSize } from '@/hooks/useSize';
+import { fitAxis, fitBars } from '@/lib/fit';
+import { colorAt, getPalette, seriesColor, textOn, type ColorTarget } from '@/lib/palette';
 import { formatValue } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { SINGLE_SERIES_TYPES } from '@/lib/chart-suggest';
+
+/** Lets texts and colours be changed in the picture itself. */
+export interface ChartEditing {
+  onText: (patch: Partial<Pick<ChartConfig, 'title' | 'subtitle' | 'source'>>) => void;
+  onPick: (target: ColorTarget, at: { x: number; y: number }) => void;
+}
 
 interface ChartRendererProps {
   data: ChartData;
   config: ChartConfig;
   /** Finished picture for export: no animation, no tooltips. */
   still?: boolean;
+  edit?: ChartEditing;
 }
 
 const MAX_POINTS = 500;
 const SAMPLED_POINTS = 200;
-
-const useSize = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, size] as const;
-};
 
 const truncate = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
@@ -42,6 +37,7 @@ interface TooltipEntry {
   name?: string;
   value?: number;
   color?: string;
+  type?: string;
   payload?: Record<string, unknown>;
 }
 
@@ -59,11 +55,11 @@ function ChartTooltip({
   const entries = rows
     ? rows(point)
     : payload
-        .filter(p => typeof p.value === 'number')
+        .filter(p => typeof p.value === 'number' && p.type !== 'none')
         .map(p => ({ name: String(p.name), value: format(p.value as number), color: p.color }));
   const heading = rows ? point.name : label;
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-float">
       {heading !== undefined && heading !== '' && <p className="mb-1 font-semibold">{String(heading)}</p>}
       {entries.map((entry, i) => (
         <p key={i} className="flex items-center gap-2 leading-5">
@@ -76,7 +72,7 @@ function ChartTooltip({
   );
 }
 
-const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, config, still = false }, ref) => {
+const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, config, still = false, edit }, ref) => {
   const { t, i18n } = useTranslation();
   const [plotRef, { width, height }] = useSize();
   const locale = i18n.language;
@@ -128,9 +124,10 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
     name: data.labels[i],
     value: main.values[i],
     fill: colorAt(palette, position),
+    position,
   }));
   // Parts of a whole cannot be missing, zero or negative.
-  const parts = slices.filter((s): s is { name: string; value: number; fill: string } => s.value !== null && s.value > 0);
+  const parts = slices.filter((s): s is { name: string; value: number; fill: string; position: number } => s.value !== null && s.value > 0);
   const partsTotal = parts.reduce((sum, s) => sum + s.value, 0);
   const share = (v: number) =>
     (v / (partsTotal || 1)).toLocaleString(locale, { style: 'percent', maximumFractionDigits: 1 });
@@ -138,18 +135,34 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
   const isPie = type === 'pie' || type === 'donut';
   const showLabels = config.showDataLabels ?? isPie;
 
+  /* ---------- Editing: a click on a mark picks its colour ---------- */
+
+  const ofSeries = (ds: { id: string; name: string }): ColorTarget => ({ series: ds.id, name: ds.name });
+  const ofRow = (row: number, name: string): ColorTarget => ({ row, rows: slices.length, name });
+  const ofStep = (rising: boolean): ColorTarget => ({ row: rising ? 0 : 1, rows: 2, name: t(rising ? 'chart.increase' : 'chart.decrease') });
+  // Recharts hands over a varying number of arguments; the index comes second, the event last.
+  const picks = (target: (index: number) => ColorTarget) =>
+    edit && {
+      cursor: 'pointer',
+      onClick: (...args: unknown[]) => {
+        const event = args[args.length - 1] as { clientX: number; clientY: number };
+        edit.onPick(target(Number(args[1])), { x: event.clientX, y: event.clientY });
+      },
+    };
+
   /* ---------- Legend: drawn here, so that it also ends up in the export ---------- */
 
-  const legend: { name: string; color: string }[] =
+  const legend: { name: string; color: string; target: ColorTarget }[] =
     type === 'waterfall'
-      ? [{ name: t('chart.increase'), color: palette[0] }, { name: t('chart.decrease'), color: colorAt(palette, 1) }]
+      ? [true, false].map(rising => ({ name: ofStep(rising).name, color: colorAt(palette, rising ? 0 : 1), target: ofStep(rising) }))
       : isPie || type === 'radialBar'
-        ? (isPie ? parts : slices).map(s => ({ name: s.name, color: s.fill }))
+        ? (isPie ? parts : slices).map(s => ({ name: s.name, color: s.fill, target: ofRow(s.position, s.name) }))
         : type === 'bubble' || type === 'funnel' || type === 'treemap'
           ? []
           : (type === 'scatter' && visible.length > 1 ? visible.slice(1) : visible).map(ds => ({
               name: ds.name,
               color: seriesColor(data, config, ds),
+              target: ofSeries(ds),
             }));
   const showLegend = config.showLegend && legend.length > (isPie || type === 'radialBar' ? 0 : 1);
   const legendSide = !compact && (config.legendPosition === 'left' || config.legendPosition === 'right');
@@ -161,12 +174,24 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         : 'flex shrink-0 flex-wrap gap-x-4 gap-y-1'}
       style={{ fontSize }}
     >
-      {legend.slice(0, 24).map((item, i) => (
-        <li key={i} className="flex min-w-0 items-center gap-1.5">
-          <span data-swatch className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />
-          <span data-text className={legendSide ? 'min-w-0 break-words' : 'truncate'}>{truncate(item.name, 40)}</span>
-        </li>
-      ))}
+      {legend.slice(0, 24).map((item, i) => {
+        const entry = (
+          <>
+            <span data-swatch className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />
+            <span data-text className={legendSide ? 'min-w-0 break-words' : 'truncate'}>{truncate(item.name, 40)}</span>
+          </>
+        );
+        return (
+          <li key={i} className="flex min-w-0 items-center gap-1.5">
+            {edit ? (
+              <button type="button" aria-label={t('chart.changeColor', { name: item.name })} className="-mx-1 flex min-w-0 items-center gap-1.5 rounded px-1 text-left hover:bg-accent"
+                onClick={e => { const box = e.currentTarget.getBoundingClientRect(); edit.onPick(item.target, { x: box.left + box.width / 2, y: box.bottom }); }}>
+                {entry}
+              </button>
+            ) : entry}
+          </li>
+        );
+      })}
     </ul>
   );
 
@@ -183,7 +208,19 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
 
   const values = visible.flatMap(ds => ds.values).filter((v): v is number => v !== null);
   const extremes = values.length ? values.reduce(([lo, hi], v) => [Math.min(lo, v), Math.max(hi, v)], [values[0], values[0]]) : [0, 0];
-  const valueWidth = Math.ceil(Math.max(...extremes.map(v => format(Math.round(v * 1.1)).length), 2) * charWidth) + 14;
+  // Lengths and areas are only honest when they start at zero.
+  const fromZero = ['bar', 'barHorizontal', 'area', 'composed', 'waterfall'].includes(type);
+  const ownRange = config.yAxisMin !== undefined || config.yAxisMax !== undefined;
+  const fitted = config.fitted && fromZero && !ownRange
+    ? fitAxis(
+        type === 'waterfall' ? [slices.map(s => s.value)]
+          : stackId && type !== 'composed' ? indices.map(i => visible.map(ds => ds.values[i]))
+            : values.map(v => [v]),
+        type === 'waterfall' ? [] : (config.annotations ?? []).filter(a => a.visible).flatMap(a => (a.type === 'area' ? [a.y1, a.y2] : [a.value])),
+        config.yAxisTickCount ?? 5
+      )
+    : null;
+  const valueWidth = Math.ceil(Math.max(...(fitted?.ticks ?? extremes.map(v => Math.round(v * 1.1))).map(v => format(v).length), 2) * charWidth) + 14;
 
   const plotWidth = Math.max(1, width - valueWidth);
   const longest = Math.min(22, points.reduce((max, p) => Math.max(max, String(p.name).length), 0));
@@ -216,9 +253,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
       label={xTitle ? horizontalTitle(xTitle) : undefined}
     />
   );
-  // Lengths and areas are only honest when they start at zero.
-  const fromZero = ['bar', 'barHorizontal', 'area', 'composed', 'waterfall'].includes(config.type);
-  const domain: [number | 'auto', number | 'auto'] = [
+  const domain: [number | 'auto', number | 'auto'] = fitted?.domain ?? [
     config.yAxisMin ?? (fromZero && extremes[0] >= 0 ? 0 : 'auto'),
     config.yAxisMax ?? (fromZero && extremes[1] <= 0 ? 0 : 'auto'),
   ];
@@ -229,8 +264,9 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
     axisLine: false,
     tickFormatter: format,
     tickCount: config.yAxisTickCount ?? 5,
+    ticks: fitted?.ticks,
     domain,
-    allowDataOverflow: config.yAxisMin !== undefined || config.yAxisMax !== undefined,
+    allowDataOverflow: ownRange,
   };
   const valueAxis = (
     <YAxis
@@ -303,13 +339,13 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
       );
     });
 
-  const marker = (color: string) => {
+  const marker = (color: string, pick?: ReturnType<typeof picks>) => {
     const size = config.pointSize ?? 4;
     const style = config.pointStyle ?? 'circle';
     if (style === 'none' || (style === 'circle' && points.length > 40)) return false;
     return ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
       if (cx == null || cy == null) return <g key={index} />;
-      const common = { key: index, fill: color, stroke: 'hsl(var(--card))', strokeWidth: 1.5 };
+      const common = { ...pick, key: index, fill: color, stroke: 'hsl(var(--card))', strokeWidth: 1.5 };
       if (style === 'square') return <rect {...common} x={cx - size} y={cy - size} width={size * 2} height={size * 2} />;
       const s = size * 1.35;
       if (style === 'diamond') return <polygon {...common} points={`${cx},${cy - s} ${cx + s},${cy} ${cx},${cy + s} ${cx - s},${cy}`} />;
@@ -318,40 +354,58 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
     };
   };
 
-  const frame = { width, height, data: points, margin: { top: showLabels || notes.length ? 22 : 8, right: 18, bottom: 0, left: 0 } };
-  const barGap = config.barGap ?? 2;
-  const barCategoryGap = `${config.barCategoryGap ?? 20}%`;
+  const bare = config.showXAxis === false && config.showYAxis === false;
+  const frame = { width, height, data: points, margin: { top: showLabels || notes.length ? 22 : 8, right: bare ? 6 : 18, bottom: 0, left: bare ? 6 : 0 } };
+  const barCount = type === 'composed' ? Math.ceil(visible.length / 2) : type === 'waterfall' || stackId ? 1 : visible.length;
+  const valueAxisRoom = (size: number) => (config.showYAxis === false ? 0 : size + (yTitle ? titleRoom : 0));
+  const bars = config.fitted
+    ? fitBars({
+        slot: type === 'barHorizontal'
+          ? (height - valueAxisRoom(fontSize + 14) - frame.margin.top) / Math.max(1, points.length)
+          : (width - valueAxisRoom(valueWidth) - frame.margin.left - frame.margin.right) / Math.max(1, points.length),
+        count: barCount,
+        gap: config.barGap ?? 2,
+        categoryGap: config.barCategoryGap ?? 20,
+        widest: type === 'barHorizontal' ? 80 : 145,
+      })
+    : { barGap: config.barGap ?? 2, barCategoryGap: `${config.barCategoryGap ?? 20}%` };
+  /** A thin line is hard to hit, so a wide invisible one lies on top while editing. */
+  const lineTarget = (ds: { id: string; name: string }) => edit && (
+    <Line key={`${ds.id}-target`} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke="#000" strokeOpacity={0} strokeWidth={18}
+      dot={false} activeDot={false} tooltipType="none" isAnimationActive={false} {...picks(() => ofSeries(ds))} />
+  );
 
   const renderChart = (): ReactElement | null => {
     switch (type) {
       case 'line':
         return (
           <LineChart {...frame}>
-            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {grid && <CartesianGrid vertical={false} horizontalValues={fitted?.ticks} {...grid} />}
             {categoryAxis}{valueAxis}{tooltip}{zeroLine}{annotations(false)}
             {visible.map(ds => {
               const color = seriesColor(data, config, ds);
               return (
                 <Line key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
-                  strokeWidth={strokeWidth} strokeOpacity={opacity} dot={marker(color) as never} activeDot={{ r: 5 }} {...animation}>
+                  strokeWidth={strokeWidth} strokeOpacity={opacity} dot={marker(color, picks(() => ofSeries(ds))) as never} activeDot={{ r: 5, ...picks(() => ofSeries(ds)) } as never} {...animation}>
                   {valueLabels(ds.id, labelPosition)}
                 </Line>
               );
             })}
+            {edit && visible.map(lineTarget)}
           </LineChart>
         );
 
       case 'area':
         return (
           <AreaChart {...frame}>
-            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {grid && <CartesianGrid vertical={false} horizontalValues={fitted?.ticks} {...grid} />}
             {categoryAxis}{valueAxis}{tooltip}{zeroLine}
             {visible.map(ds => {
               const color = seriesColor(data, config, ds);
               return (
                 <Area key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
                   strokeWidth={strokeWidth} strokeOpacity={opacity} fill={color} fillOpacity={(config.fillOpacity ?? 30) / 100}
-                  stackId={stackId} {...animation}>
+                  stackId={stackId} activeDot={{ r: 4, ...picks(() => ofSeries(ds)) } as never} {...animation} {...picks(() => ofSeries(ds))}>
                   {valueLabels(ds.id, 'top')}
                 </Area>
               );
@@ -362,12 +416,12 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
 
       case 'bar':
         return (
-          <BarChart {...frame} barGap={barGap} barCategoryGap={barCategoryGap}>
-            {grid && <CartesianGrid vertical={false} {...grid} />}
+          <BarChart {...frame} {...bars}>
+            {grid && <CartesianGrid vertical={false} horizontalValues={fitted?.ticks} {...grid} />}
             {categoryAxis}{valueAxis}{tooltip}
             {visible.map((ds, i) => (
               <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={seriesColor(data, config, ds)} fillOpacity={opacity}
-                maxBarSize={96} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [radius, radius, 0, 0] : 0} {...animation}>
+                maxBarSize={96} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [radius, radius, 0, 0] : 0} {...animation} {...picks(() => ofSeries(ds))}>
                 {valueLabels(ds.id, stackId ? 'center' : labelPosition)}
               </Bar>
             ))}
@@ -377,9 +431,9 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
 
       case 'barHorizontal':
         return (
-          <BarChart {...frame} layout="vertical" barGap={barGap} barCategoryGap={barCategoryGap}
-            margin={{ ...frame.margin, right: showLabels ? valueWidth + 8 : 20 }}>
-            {grid && <CartesianGrid horizontal={false} {...grid} />}
+          <BarChart {...frame} layout="vertical" {...bars}
+            margin={{ ...frame.margin, right: showLabels ? valueWidth + 8 : frame.margin.right + 2 }}>
+            {grid && <CartesianGrid horizontal={false} verticalValues={fitted?.ticks} {...grid} />}
             <XAxis {...valueAxisProps} hide={config.showYAxis === false} height={fontSize + 14 + (yTitle ? titleRoom : 0)}
               label={yTitle ? horizontalTitle(yTitle) : undefined} />
             <YAxis dataKey="name" type="category" tick={tick} tickLine={false} stroke="hsl(var(--axis))"
@@ -391,7 +445,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
             {tooltip}
             {visible.map((ds, i) => (
               <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={seriesColor(data, config, ds)} fillOpacity={opacity}
-                maxBarSize={48} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [0, radius, radius, 0] : 0} {...animation}>
+                maxBarSize={48} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [0, radius, radius, 0] : 0} {...animation} {...picks(() => ofSeries(ds))}>
                 {valueLabels(ds.id, stackId ? 'center' : 'right')}
               </Bar>
             ))}
@@ -401,23 +455,24 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
 
       case 'composed':
         return (
-          <ComposedChart {...frame} barGap={barGap} barCategoryGap={barCategoryGap}>
-            {grid && <CartesianGrid vertical={false} {...grid} />}
+          <ComposedChart {...frame} {...bars}>
+            {grid && <CartesianGrid vertical={false} horizontalValues={fitted?.ticks} {...grid} />}
             {categoryAxis}{valueAxis}{tooltip}{zeroLine}
             {visible.map((ds, i) => {
               const color = seriesColor(data, config, ds);
               return i % 2 === 0 ? (
                 <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={color} fillOpacity={opacity} maxBarSize={96}
-                  radius={[radius, radius, 0, 0]} {...animation}>
+                  radius={[radius, radius, 0, 0]} {...animation} {...picks(() => ofSeries(ds))}>
                   {valueLabels(ds.id, 'top')}
                 </Bar>
               ) : (
                 <Line key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
-                  strokeWidth={strokeWidth} dot={marker(color) as never} {...animation}>
+                  strokeWidth={strokeWidth} dot={marker(color, picks(() => ofSeries(ds))) as never} activeDot={{ r: 4, ...picks(() => ofSeries(ds)) } as never} {...animation}>
                   {valueLabels(ds.id, 'top')}
                 </Line>
               );
             })}
+            {edit && visible.filter((_, i) => i % 2 === 1).map(lineTarget)}
             {annotations(false)}
           </ComposedChart>
         );
@@ -435,9 +490,9 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         return (
           <ScatterChart width={width} height={height} margin={{ ...frame.margin, right: 24 }}>
             {grid && <CartesianGrid {...grid} />}
-            <XAxis type="number" dataKey="x" tick={tick} tickLine={false} stroke="hsl(var(--axis))" tickFormatter={format}
+            <XAxis type="number" dataKey="x" hide={config.showXAxis === false} tick={tick} tickLine={false} stroke="hsl(var(--axis))" tickFormatter={format}
               domain={['auto', 'auto']} height={fontSize + 18 + (xName ? titleRoom : 0)} label={xName ? horizontalTitle(xName) : undefined} />
-            <YAxis {...valueAxisProps} dataKey="y" width={valueWidth + (yName ? titleRoom : 0)} label={yName ? verticalTitle(yName) : undefined} />
+            <YAxis {...valueAxisProps} dataKey="y" hide={config.showYAxis === false} width={valueWidth + (yName ? titleRoom : 0)} label={yName ? verticalTitle(yName) : undefined} />
             {size && <ZAxis type="number" dataKey="z" range={[40, 900]} />}
             {!still && config.showTooltip && (
               <Tooltip
@@ -461,7 +516,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
                 .map(i => ({ name: data.labels[i], x: xSeries ? xSeries.values[i] : i + 1, y: ds.values[i], z: size?.values[i], series: ds.name, color }))
                 .filter(p => p.x !== null && p.y !== null && p.z !== null);
               return (
-                <Scatter key={ds.id} name={ds.name} data={dots} fill={color} fillOpacity={(size ? 0.65 : 0.85) * opacity} stroke="hsl(var(--card))" {...animation}>
+                <Scatter key={ds.id} name={ds.name} data={dots} fill={color} fillOpacity={(size ? 0.65 : 0.85) * opacity} stroke="hsl(var(--card))" {...animation} {...picks(() => ofSeries(ds))}>
                   {showLabels && <LabelList dataKey="name" position="top" fontSize={fontSize - 1} fill="hsl(var(--foreground))" />}
                 </Scatter>
               );
@@ -479,7 +534,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         return (
           <PieChart width={width} height={height}>
             <Pie data={parts} dataKey="value" nameKey="name" outerRadius={Math.max(10, outer)} innerRadius={Math.max(0, outer * inner)}
-              startAngle={start} endAngle={start - 360} stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} labelLine={false} {...animation}
+              startAngle={start} endAngle={start - 360} stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} labelLine={false} {...animation} {...picks(i => ofRow(parts[i].position, parts[i].name))}
               label={showLabels && ((slice: { cx: number; cy: number; midAngle: number; innerRadius: number; outerRadius: number; value: number; fill: string; index: number }) => {
                 if (inside && slice.value / partsTotal < 0.05) return null;
                 const r = inside
@@ -510,7 +565,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
             {tooltip}
             {visible.map(ds => {
               const color = seriesColor(data, config, ds);
-              return <Radar key={ds.id} name={ds.name} dataKey={ds.id} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={opacity * 0.2} {...animation} />;
+              return <Radar key={ds.id} name={ds.name} dataKey={ds.id} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={opacity * 0.2} {...animation} {...picks(() => ofSeries(ds))} />;
             })}
           </RadarChart>
         );
@@ -519,7 +574,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         return (
           <RadialBarChart width={width} height={height} data={slices} innerRadius="25%" outerRadius="95%" startAngle={90} endAngle={-270}>
             <PolarAngleAxis type="number" domain={[0, Math.max(extremes[1], 0) * 1.25 || 1]} tick={false} axisLine={false} />
-            <RadialBar dataKey="value" cornerRadius={radius} background={{ fill: 'hsl(var(--foreground) / 0.06)' }} {...animation}>
+            <RadialBar dataKey="value" cornerRadius={radius} background={{ fill: 'hsl(var(--foreground) / 0.06)' }} {...animation} {...picks(i => ofRow(i, slices[i].name))}>
               {showLabels && <LabelList dataKey="value" position="insideStart" fill="#fff" fontSize={fontSize - 1} formatter={(v: number) => format(v)} />}
             </RadialBar>
             {partTooltip}
@@ -531,7 +586,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         return (
           <FunnelChart width={width} height={height} margin={{ top: 4, right: Math.min(width * 0.35, 200), bottom: 4, left: 8 }}>
             {partTooltip}
-            <Funnel data={steps} dataKey="value" lastShapeType="rectangle" stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} isAnimationActive={false}>
+            <Funnel data={steps} dataKey="value" lastShapeType="rectangle" stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} isAnimationActive={false} {...picks(i => ofRow(steps[i].position, steps[i].name))}>
               {steps.map((s, i) => <Cell key={i} fill={s.fill} />)}
               <LabelList position="right" dataKey="name" stroke="none" fill="hsl(var(--foreground))" fontSize={fontSize}
                 content={({ x, y, width: w, height: h, index }: { x?: number | string; y?: number | string; width?: number | string; height?: number | string; index?: number }) => {
@@ -550,12 +605,12 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
       case 'treemap':
         return (
           <Treemap width={width} height={height} data={parts as never} dataKey="value" nameKey="name" isAnimationActive={false}
-            content={((node: { depth: number; x: number; y: number; width: number; height: number; name: string; value: number; fill: string }) => {
+            content={((node: { depth: number; x: number; y: number; width: number; height: number; name: string; value: number; fill: string; position: number }) => {
               if (node.depth !== 1) return <g />;
               const max = Math.floor((node.width - 16) / charWidth);
               return (
                 <g>
-                  <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.fill} fillOpacity={opacity} stroke="hsl(var(--card))" strokeWidth={2} />
+                  <rect {...picks(() => ofRow(node.position, node.name))} x={node.x} y={node.y} width={node.width} height={node.height} fill={node.fill} fillOpacity={opacity} stroke="hsl(var(--card))" strokeWidth={2} />
                   {max >= 4 && node.height > fontSize * 2 && (
                     <text x={node.x + 10} y={node.y + fontSize + 8} fontSize={fontSize} fontWeight={600} fill={textOn(node.fill)}>{truncate(node.name, max)}</text>
                   )}
@@ -577,14 +632,14 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
           return { name: s.name, value: s.value, span: [before, running], fill: (s.value ?? 0) >= 0 ? palette[0] : colorAt(palette, 1) };
         });
         return (
-          <BarChart {...frame} data={steps} barCategoryGap={barCategoryGap}>
-            {grid && <CartesianGrid vertical={false} {...grid} />}
+          <BarChart {...frame} data={steps} {...bars}>
+            {grid && <CartesianGrid vertical={false} horizontalValues={fitted?.ticks} {...grid} />}
             {categoryAxis}
             <YAxis {...valueAxisProps} hide={config.showYAxis === false} width={format(running).length * charWidth + 20 + (yTitle ? titleRoom : 0)}
               label={yTitle ? verticalTitle(yTitle) : undefined} />
             {partTooltip}
             <ReferenceLine y={0} stroke="hsl(var(--axis))" />
-            <Bar dataKey="span" radius={radius} maxBarSize={96} {...animation}>
+            <Bar dataKey="span" radius={radius} maxBarSize={96} {...animation} {...picks(i => ofStep((steps[i].value ?? 0) >= 0))}>
               {steps.map((s, i) => <Cell key={i} fill={s.fill} fillOpacity={opacity} />)}
               {valueLabels('value', 'top')}
             </Bar>
@@ -603,13 +658,21 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
   return (
     <div
       ref={ref}
-      className="flex h-full w-full flex-col gap-2 text-foreground"
+      className="flex h-full w-full flex-col gap-2 font-chart text-foreground"
       style={{ backgroundColor: config.backgroundColor === 'transparent' ? undefined : config.backgroundColor }}
     >
-      {(config.title || config.subtitle) && (
+      {(config.title || config.subtitle || edit) && (
         <div className="shrink-0">
-          {config.title && <h2 data-text className="font-semibold leading-tight" style={{ fontSize: fontSize + (compact ? 5 : 8) }}>{config.title}</h2>}
-          {config.subtitle && <p data-text className="mt-0.5 text-muted-foreground" style={{ fontSize: fontSize + 1 }}>{config.subtitle}</p>}
+          {(config.title || edit) && (
+            <h2 data-text={edit ? undefined : ''} className="font-semibold leading-tight" style={{ fontSize: fontSize + (compact ? 5 : 8) }}>
+              {edit ? <EditableText value={config.title} label={t('style.title')} placeholder={t('chart.addTitle')} onCommit={title => edit.onText({ title })} /> : config.title}
+            </h2>
+          )}
+          {config.subtitle && (
+            <p data-text={edit ? undefined : ''} className="mt-0.5 text-muted-foreground" style={{ fontSize: fontSize + 1 }}>
+              {edit ? <EditableText value={config.subtitle} label={t('style.subtitle')} onCommit={subtitle => edit.onText({ subtitle })} /> : config.subtitle}
+            </p>
+          )}
         </div>
       )}
       {position === 'top' && legendElement}
@@ -617,7 +680,7 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
         {position === 'left' && !compact && legendElement}
         <div
           ref={plotRef}
-          className="relative min-w-0 flex-1 overflow-hidden"
+          className={cn('relative min-w-0 flex-1 overflow-hidden', edit && '[&_text]:pointer-events-none')}
           role="img"
           aria-label={t('chart.aria', { type: t(`chartTypes.${type}`), title: config.title || main.name, rows: data.labels.length })}
         >
@@ -629,7 +692,11 @@ const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, co
       {!still && single && parts.length < slices.length && type !== 'waterfall' && type !== 'radialBar' && (
         <p className="shrink-0 text-xs text-muted-foreground">{t('chart.partsSkipped', { count: slices.length - parts.length })}</p>
       )}
-      {config.source && <p data-text className="shrink-0 text-muted-foreground" style={{ fontSize: fontSize - 1 }}>{t('chart.source')}: {config.source}</p>}
+      {config.source && (
+        <p data-text={edit ? undefined : ''} className={cn('shrink-0 text-muted-foreground', edit && 'flex gap-1')} style={{ fontSize: fontSize - 1 }}>
+          {t('chart.source')}: {edit ? <EditableText value={config.source} label={t('chart.source')} onCommit={source => edit.onText({ source })} /> : config.source}
+        </p>
+      )}
       {!still && sampled && (
         <p className="shrink-0 text-xs text-muted-foreground">
           {t('chart.sampled', { shown: SAMPLED_POINTS.toLocaleString(locale), total: data.labels.length.toLocaleString(locale) })}

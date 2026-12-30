@@ -25,7 +25,7 @@
   },
   "panels": {
     "label": "Settings",
-    "type": "Chart",
+    "type": "Type",
     "style": "Style",
     "data": "Data"
   },
@@ -33,9 +33,13 @@
     "label": "View",
     "chart": "Chart",
     "table": "Table",
-    "oneSeries": "Series shown"
+    "oneSeries": "Series shown",
+    "both": "Side by side",
+    "free": "Fit to window"
   },
   "stats": {
+    "label": "Key figures",
+    "series": "Series",
     "sum": "Sum",
     "average": "Average",
     "min": "Lowest",
@@ -58,6 +62,7 @@
     "waterfall": "Waterfall"
   },
   "typeGroups": {
+    "suggested": "Suits your table",
     "compare": "Compare values",
     "trend": "Show change",
     "parts": "Parts and stages",
@@ -73,11 +78,16 @@
     "aria": "{{type}} chart: {{title}}. {{rows}} rows. All values are in the “Table” view.",
     "partsSkipped_one": "One value is missing, zero or negative and cannot be shown as a part.",
     "partsSkipped_other": "{{count}} values are missing, zero or negative and cannot be shown as parts.",
-    "sampled": "Long table: the chart shows {{shown}} evenly spaced rows out of {{total}}."
+    "sampled": "Long table: the chart shows {{shown}} evenly spaced rows out of {{total}}.",
+    "addTitle": "Add a title",
+    "changeText": "Change {{label}}: {{text}}",
+    "clickToEdit": "Click to change",
+    "changeColor": "Change the colour of {{name}}",
+    "ownColor": "Your own colour"
   },
   "start": {
     "title": "Paste a table",
-    "intro": "Select cells in Excel, Google Sheets or LibreOffice, copy them and paste them here. Vizor suggests a chart that fits.",
+    "intro": "Copy cells in Excel or Google Sheets and paste them here. Vizor suggests a chart that fits.",
     "pasteLabel": "Table to paste",
     "placeholder": "Paste here or drop a file",
     "drop": "Drop the file",
@@ -85,7 +95,7 @@
     "file": "Open a file",
     "web": "Load from the web",
     "type": "Type it in",
-    "privacy": "Pasted tables and files are read in this browser only. They are not uploaded.",
+    "privacy": "Your table is not uploaded.",
     "recent": "Recent",
     "examples": "Try it with sample numbers"
   },
@@ -182,7 +192,6 @@
     "editTable": "Edit values in the table"
   },
   "style": {
-    "texts": "Text",
     "title": "Title",
     "titleHint": "The main point",
     "subtitle": "Subtitle",
@@ -190,10 +199,11 @@
     "sourceHint": "Where are the numbers from?",
     "xTitle": "Label axis title",
     "yTitle": "Value axis title",
-    "colors": "Colours",
+    "colors": "More colours",
     "scheme": "Colour palette",
     "schemes": {
-      "default": "Vizor",
+      "modern": "Vizor",
+      "default": "Classic",
       "vibrant": "Vibrant",
       "pastel": "Pastel",
       "monochrome": "Single hue",
@@ -208,7 +218,7 @@
     "colorN": "Colour {{n}}",
     "background": "Background",
     "noBackground": "No background",
-    "numbers": "Numbers",
+    "numbers": "Number details",
     "format": "Format",
     "formats": {
       "number": "Number",
@@ -286,7 +296,8 @@
       "value": "Line at a value",
       "row": "Line at a row",
       "range": "Value range"
-    }
+    },
+    "more": "More settings"
   },
   "export": {
     "title": "Export the chart",
@@ -447,12 +458,12 @@
     },
     "app": {
       "title": "Create a chart / Vizor",
-      "description": "Paste a table and take away a finished chart."
+      "description": "Paste a table, style the chart and save it as an image."
     }
   },
   "landing": {
-    "title": "Your table, turned into a finished chart",
-    "lead": "Paste it, pick a chart, download. Free, no account, and your numbers stay in your browser.",
+    "title": "Paste a table, get a chart",
+    "lead": "For reports, slides and theses. Free, no account, and your table is not uploaded.",
     "tableLabel": "Paste your table here",
     "typeLabel": "Chart type",
     "continue": "Style and download",
@@ -461,88 +472,57 @@
     "sampleTitle": "The library is fullest on Thursdays",
     "sampleSubtitle": "Visits per day, sample numbers",
     "use": {
-      "title": "Ready for the report and the slide",
-      "text": "Title, unit and source are part of the picture, and its size fits the place it goes to. Click any example to edit it."
+      "title": "Fits your report and your slides",
+      "text": "14 chart types, saved as PNG, SVG or PDF without a watermark. Click an example to edit it."
     },
     "report": {
       "heading": "Climate at two sites",
-      "before": "Both stations follow the same pattern but differ in level.",
+      "before": "Station B records lower temperatures all year.",
       "caption": "Fig. 1: Monthly mean temperature, sample numbers.",
-      "after": "Station B failed in July. The line shows a gap there, not a zero.",
-      "note": "In a document, light version"
+      "after": "Station B was down in July, which is why its line breaks there.",
+      "note": "In a document"
     },
-    "slideNote": "On a slide, dark version",
+    "slideNote": "On a slide",
     "read": {
-      "title": "Reads tables the way they really look",
-      "text": "Thousands separators, currency signs, empty cells, a heading above the table: Vizor recognises them and shows what it understood before drawing. Anything that is not a number stays a visible gap.",
-      "formats": "Works with CSV, TSV, Excel, ODS and JSON, or anything you can copy out of a spreadsheet.",
+      "title": "Reads messy numbers",
+      "text": "You do not have to clean up thousands separators, currency signs or empty cells first. Vizor reads German and English number formats. Anything it cannot read as a number stays empty in the chart. It works with copied cells, Excel, CSV, ODS and JSON.",
       "cell": "In the table",
       "value": "Read as",
       "gap": "gap"
     },
     "privacy": {
-      "title": "Your table is not uploaded",
-      "text": "Reading, drawing and exporting happen on your device. Projects are stored in your browser. There is no sign-up.",
-      "share": "When you share, the chart is inside the link itself. It is not stored on a Vizor server.",
-      "more": "Privacy in detail"
-    },
-    "others": {
-      "title": "When something else fits better",
-      "text": "Vizor turns one table into one clean chart. For these jobs there are better tools.",
-      "items": [
-        {
-          "need": "Maps and interactive embeds",
-          "use": "Datawrapper or Flourish"
-        },
-        {
-          "need": "Dashboards with many sources",
-          "use": "Power BI or Tableau"
-        },
-        {
-          "need": "Calculating and analysing",
-          "use": "Excel, then copy it here"
-        },
-        {
-          "need": "Editing together at the same time",
-          "use": "Google Sheets"
-        }
-      ]
+      "title": "Your numbers stay with you",
+      "text": "Vizor reads and draws your table right in the browser. It is not uploaded.",
+      "share": "When you share a chart, the numbers are inside the link. Only people who have the link can see them.",
+      "more": "Read the privacy notice"
     },
     "faq": {
       "title": "Common questions",
       "items": [
         {
-          "q": "What does Vizor cost?",
-          "a": "Nothing. Every feature you see here is free, and there is no watermark."
-        },
-        {
           "q": "Can I use the charts at work or in a thesis?",
-          "a": "Yes. The charts are yours. You do not have to credit Vizor."
-        },
-        {
-          "q": "Which charts are there?",
-          "a": "Fourteen types: column, bar, line, area, column with line, pie, donut, treemap, funnel, radial bar, waterfall, radar, scatter and bubble."
+          "a": "Yes, and you do not have to credit Vizor."
         },
         {
           "q": "Can I put in new numbers later?",
-          "a": "Yes. Paste the new table and choose “Replace the numbers only”. Title, colours and settings stay."
+          "a": "Yes. Paste the new table and choose “Replace the numbers only”. Title and colours stay."
         },
         {
-          "q": "What happens if I clear my browser storage?",
-          "a": "Your projects are gone too, because that is the only place they are kept. Save important ones as a file under “Projects”."
+          "q": "Where are my projects saved?",
+          "a": "Only in your browser. If you clear its site data, they are gone. You can download important ones as a file under “Projects”."
         },
         {
           "q": "Does Vizor work offline?",
-          "a": "After the first visit it does, as long as the browser keeps the page cached. Only loading from the web needs a connection."
+          "a": "Yes, once you have opened the page. Only tables from the web need a connection."
         }
       ]
     },
-    "end": "Your next table is probably already open",
+    "end": "Try it with your own table",
     "sample": "Day\tVisits\nMonday\t412\nTuesday\t465\nWednesday\t498\nThursday\t571\nFriday\t387\nSaturday\t246"
   },
   "docs": {
     "title": "Guide",
-    "description": "Paste a table, style the chart, export and share it: every Vizor feature explained briefly."
+    "description": "How to paste a table, style the chart and save it."
   },
   "privacy": {
     "title": "Privacy",
@@ -554,20 +534,20 @@
   },
   "blog": {
     "title": "Articles",
-    "intro": "Short pieces about good charts.",
+    "intro": "Short guides to better charts.",
     "failed": "The article could not be loaded. Please reload the page.",
     "posts": {
       "choosing-right-chart-type": {
         "title": "Which chart fits?",
-        "text": "The question decides, not taste."
+        "text": "Columns, line or pie: which type suits which question."
       },
       "csv-to-chart-in-30-seconds": {
         "title": "From a CSV file to a chart",
-        "text": "The shortest way, and what can go wrong on it."
+        "text": "How it works, and what to do about wrong separators, umlauts and numbers."
       },
       "getting-started-with-data-visualization": {
         "title": "A chart people understand at once",
-        "text": "Title, axes, colours: what matters in a first chart."
+        "text": "Five tips on titles, colour and labels."
       }
     }
   },

@@ -1,4 +1,4 @@
-import { Project, DEFAULT_CHART_CONFIG } from '@/types/chart';
+import { Project, DEFAULT_CHART_CONFIG, NEW_CHART_STYLE } from '@/types/chart';
 import { generateId, MAX_CELLS } from './table-import';
 import { safeConfig, safeData } from './safe-chart';
 import { safeSetItem } from './safe-storage';
@@ -52,6 +52,7 @@ export const createNewProject = (name: string = 'Untitled Project'): Project => 
     },
     config: {
       ...DEFAULT_CHART_CONFIG,
+      ...NEW_CHART_STYLE,
       id,
       name,
     },

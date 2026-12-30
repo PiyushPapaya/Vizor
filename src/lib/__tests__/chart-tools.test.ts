@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { compressToEncodedURIComponent } from 'lz-string';
-import { ChartData, DEFAULT_CHART_CONFIG } from '@/types/chart';
-import { suggestChartType } from '../chart-suggest';
+import { CHART_COLORS, ChartData, COLOR_SCHEMES, DEFAULT_CHART_CONFIG } from '@/types/chart';
+import { suggestChartType, suggestChartTypes } from '../chart-suggest';
+import { fitAxis, fitBars } from '../fit';
 import { formatValue } from '../format';
-import { colorAt, seriesColor, textOn, toHex } from '../palette';
-import { parseProjectFile } from '../project-storage';
+import { colorAt, colorOf, recolor, seriesColor, textOn, toHex } from '../palette';
+import { createNewProject, parseProjectFile } from '../project-storage';
 import { createShareUrl, readShareUrl } from '../share';
 import { carryOver, countGaps, fillGaps, mergeDuplicates, sortRows, transpose, withoutEmptyRows } from '../data-tools';
 
@@ -21,6 +22,13 @@ describe('chart suggestion', () => {
     [table(['A', 'B', 'C'], [5, 3, 2]), 'bar'],
     [table(['Sehr zufrieden mit allem', 'Unzufrieden'], [5, 3], [1, 2]), 'barHorizontal'],
   ])('%#', (data, type) => expect(suggestChartType(data)).toBe(type));
+
+  it('puts the best type first and leaves out what does not suit', () => {
+    const months = table(['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun'], [1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 6, 7]);
+    expect(suggestChartTypes(months)).toEqual(['line', 'area', 'bar', 'composed']);
+    expect(suggestChartTypes(table(['A', 'B', 'C'], [5, -3, 2]))).toEqual(['bar', 'waterfall', 'barHorizontal']);
+    expect(suggestChartTypes(table(['A', 'B', 'C'], [5, 3, 2]))).toContain('donut');
+  });
 });
 
 describe('formatting', () => {
@@ -49,6 +57,61 @@ describe('colours', () => {
     const before = seriesColor(data, DEFAULT_CHART_CONFIG, data.datasets[1]);
     data.datasets[0].visible = false;
     expect(seriesColor(data, DEFAULT_CHART_CONFIG, data.datasets[1])).toBe(before);
+  });
+});
+
+describe('look of new and old charts', () => {
+  const data = table(['a', 'b'], [1, 2]);
+
+  it('gives new projects the new palette and leaves older links and files alone', () => {
+    const fresh = createNewProject('x').config;
+    expect(seriesColor(data, fresh, data.datasets[0])).toBe(COLOR_SCHEMES.modern[0]);
+    // A link from before names no palette, a file from before names "default".
+    const link = readShareUrl(`#c=${compressToEncodedURIComponent(JSON.stringify({ l: ['a'], d: [{ v: [1] }], c: { type: 'bar' } }))}`)!;
+    const file = parseProjectFile(JSON.stringify({ data, config: { colorScheme: 'default', barCategoryGap: 20 } }))!;
+    for (const old of [link, file]) {
+      expect(seriesColor(old.data, old.config, old.data.datasets[0])).toBe(CHART_COLORS[0]);
+      expect(old.config).toMatchObject({ fitted: false, barCategoryGap: 20, barRadius: 4 });
+    }
+    expect(CHART_COLORS[0]).toBe('#1487C8');
+  });
+
+  it('carries the new look through a link', () => {
+    const config = createNewProject('x').config;
+    const shared = readShareUrl(new URL(createShareUrl({ data, config }, 'https://x.test')).hash)!;
+    expect({ ...shared.config, id: '', name: '' }).toEqual({ ...config, id: '', name: '' });
+  });
+
+  it('recolours one series or one row and nothing else', () => {
+    const rows = 12;
+    const chart = { data: table(Array.from({ length: rows }, (_, i) => `${i}`), Array(rows).fill(1)), config: createNewProject('x').config };
+    expect(recolor(chart, { series: 's0', name: '' }, '#112233').data.datasets[0].customColor).toBe('#112233');
+    const next = recolor(chart, { row: 9, rows, name: '' }, '#112233');
+    for (let row = 0; row < rows; row++) {
+      const target = { row, rows, name: '' };
+      expect(colorOf(next.data, next.config, target)).toBe(row === 9 ? '#112233' : toHex(colorOf(chart.data, chart.config, target)));
+    }
+  });
+});
+
+describe('value axis and columns', () => {
+  it.each([
+    [[[42.5], [61.7]], [], [0, 20, 40, 60]],
+    [[[9]], [], [0, 2, 4, 6, 8]],
+    [[[30, 40], [10, 5]], [], [0, 20, 40, 60]],
+    [[[-20], [50]], [], [-20, 0, 20, 40]],
+    [[[50]], [95], [0, 20, 40, 60, 80]],
+  ])('%j with %j', (groups, extra, ticks) => {
+    const axis = fitAxis(groups, extra, 5)!;
+    expect(axis.ticks).toEqual(ticks);
+    expect(axis.domain[1]).toBeGreaterThan(ticks[ticks.length - 1]);
+  });
+
+  it('has nothing to fit without values', () => expect(fitAxis([[null]], [], 5)).toBeNull());
+
+  it('limits the width of few columns and centres them', () => {
+    const { barCategoryGap } = fitBars({ slot: 500, count: 2, gap: 4, categoryGap: 30, widest: 145 });
+    expect(500 - 2 * barCategoryGap - 4).toBeCloseTo(2 * 58);
   });
 });
 

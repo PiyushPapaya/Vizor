@@ -15,7 +15,7 @@ export default function TextPage({ title, description, path, markdown, children 
     <div className="min-h-dvh bg-card">
       <SiteHeader />
       <main id="content" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16">
-        <h1 className="max-w-[24ch] font-display text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
+        <h1 className="max-w-[24ch] text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl">{title}</h1>
         {markdown && <div className="prose-page mt-8"><ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown></div>}
         {children}
       </main>

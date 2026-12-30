@@ -1,27 +1,27 @@
-A chart is good when someone who does not know the numbers sees the point without help. Five things make most of the difference.
+Five tips so that people who do not know the numbers still understand your chart.
 
 ## Say it in the title
 
-“Visits per day” describes the table. “The library is fullest on Thursdays” tells people what to look for. The unit and period go in the subtitle.
+Write “The library is fullest on Thursdays” instead of “Visits per day”. Then people know what to look for. The unit and period go in the subtitle.
 
 ## Leave things out
 
 Not every column has to be in the chart. If it should show how one region developed, the other eleven are a distraction. Two simple charts beat one that shows everything.
 
-## Use colour for a reason
+## Go easy on colour
 
-One series needs one colour. A second colour should mean something: a different group, or the one value you are talking about. Do not rely on red and green alone, since many people cannot tell them apart.
+One colour is enough for one series. Use a second to pick out another group or an important value. Do not rely on red and green alone, since many people cannot tell them apart.
 
-## Write next to the data
+## Label directly
 
 A label on the line is read faster than a legend. If there are only a few columns, put the values on them and drop the grid lines.
 
-## Be honest
+## Do not distort
 
-Columns start at zero. Missing values stay visible as a gap. The source is stated below the chart, so that others can check it.
+Start columns at zero and leave missing values as a gap. Name the source below the chart so that others can check the numbers.
 
-## A small test
+## Test it at the end
 
-Look at your chart for five seconds, then look away. What do you remember? That is what others will take from it. If it is not your point, start with the title.
+Look at your chart for five seconds, then look away. If the point did not stick, change the title first.
 
 [Try it with your own table](/app) or read [which chart fits which question](/blog/choosing-right-chart-type).

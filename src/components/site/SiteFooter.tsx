@@ -8,7 +8,7 @@ export default function SiteFooter() {
   const link = 'inline-block py-1.5 underline-offset-4 hover:underline';
   return (
     <footer className="border-t bg-card">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-8 text-sm text-muted-foreground sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-10 text-sm text-muted-foreground sm:px-6">
         <p className="mr-auto w-full py-1.5 sm:w-auto">{t('site.footer')}</p>
         <Link className={link} to="/docs">{t('header.help')}</Link>
         <Link className={link} to="/blog">{t('site.blog')}</Link>

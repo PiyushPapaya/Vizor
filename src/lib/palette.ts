@@ -51,6 +51,26 @@ export const colorAt = (palette: string[], index: number): string => {
   return mix(color, round % 2 === 1 ? 255 : 0, amount);
 };
 
+/** What a click in the chart recolours: a series, or a row where every row has its own colour. */
+export type ColorTarget = { name: string } & ({ series: string } | { row: number; rows: number });
+
+export const colorOf = (data: ChartData, config: ChartConfig, target: ColorTarget): string => {
+  if ('row' in target) return colorAt(getPalette(config), target.row);
+  const dataset = data.datasets.find(ds => ds.id === target.series);
+  return dataset ? seriesColor(data, config, dataset) : getPalette(config)[0];
+};
+
+export const recolor = <T extends { data: ChartData; config: ChartConfig }>(chart: T, target: ColorTarget, color: string): T => {
+  if ('series' in target) {
+    const datasets = chart.data.datasets.map(ds => (ds.id === target.series ? { ...ds, customColor: color } : ds));
+    return { ...chart, data: { ...chart.data, datasets } };
+  }
+  // Written out for every row, because a longer palette would shift the colours that repeat.
+  const palette = getPalette(chart.config);
+  const customColors = Array.from({ length: Math.max(palette.length, target.rows) }, (_, i) => (i === target.row ? color : toHex(colorAt(palette, i))));
+  return { ...chart, config: { ...chart.config, colorScheme: 'custom', customColors } };
+};
+
 /** Position in the full list decides, so hiding a series does not repaint the others. */
 export const seriesColor = (data: ChartData, config: ChartConfig, dataset: Dataset): string =>
   dataset.customColor ?? colorAt(getPalette(config), data.datasets.findIndex(ds => ds.id === dataset.id));

@@ -70,7 +70,7 @@ export interface ChartConfig {
   opacity?: number;
   showDataLabels?: boolean;
   legendPosition?: 'top' | 'bottom' | 'left' | 'right';
-  colorScheme?: 'default' | 'vibrant' | 'pastel' | 'monochrome' | 'ocean' | 'sunset' | 'neon' | 'earth' | 'candy' | 'custom';
+  colorScheme?: 'modern' | 'default' | 'vibrant' | 'pastel' | 'monochrome' | 'ocean' | 'sunset' | 'neon' | 'earth' | 'candy' | 'custom';
   customColors?: string[];
   gridType?: 'solid' | 'dashed' | 'dotted' | 'none';
   gridSize?: number;
@@ -100,6 +100,8 @@ export interface ChartConfig {
   // Bar
   barGap?: number; // percentage gap between bars
   barCategoryGap?: number; // percentage gap between categories
+  /** Value axis ends just above the data and columns stop growing at a sensible width. */
+  fitted?: boolean;
   
   // Line/Area
   pointSize?: number;
@@ -124,7 +126,19 @@ export interface Project {
   config: ChartConfig;
 }
 
-/** Order checked for neighbouring colours under colour vision deficiency. */
+/** New charts. Order checked for neighbouring colours under colour vision deficiency, on both backgrounds. */
+const MODERN_COLORS = [
+  '#3D5AF1', // Royal blue
+  '#12A594', // Teal
+  '#E8590C', // Orange
+  '#8E4EC6', // Violet
+  '#C08A00', // Gold
+  '#D6409F', // Pink
+  '#2B8A3E', // Green
+  '#0C8CE9', // Sky
+];
+
+/** Charts from before the modern palette, and links that name no palette. Must not change. */
 export const CHART_COLORS = [
   '#1487C8', // Blue
   '#E8710A', // Orange
@@ -137,6 +151,7 @@ export const CHART_COLORS = [
 ];
 
 export const COLOR_SCHEMES = {
+  modern: MODERN_COLORS,
   default: CHART_COLORS,
   vibrant: [
     'hsl(348, 83%, 62%)',  // Bright Red
@@ -197,6 +212,7 @@ export const COLOR_SCHEMES = {
   ],
 };
 
+/** What a setting means when a stored chart or a link leaves it out. New looks belong in NEW_CHART_STYLE. */
 export const DEFAULT_CHART_CONFIG: ChartConfig = {
   id: '',
   name: 'Untitled Chart',
@@ -228,6 +244,7 @@ export const DEFAULT_CHART_CONFIG: ChartConfig = {
   pieLabelPosition: 'outside',
   barGap: 4,
   barCategoryGap: 20,
+  fitted: false,
   pointSize: 4,
   pointStyle: 'circle',
   fillOpacity: 30,
@@ -236,3 +253,12 @@ export const DEFAULT_CHART_CONFIG: ChartConfig = {
   dataLabelPosition: 'top',
   dataLabelFormat: 'value',
 };
+
+/** The look of charts made from now on. */
+export const NEW_CHART_STYLE = {
+  colorScheme: 'modern',
+  fitted: true,
+  barRadius: 6,
+  barCategoryGap: 30,
+  strokeWidth: 2.5,
+} satisfies Partial<ChartConfig>;

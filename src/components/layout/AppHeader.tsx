@@ -38,15 +38,16 @@ export default function AppHeader(props: AppHeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-card px-2 sm:gap-2 sm:px-4">
       <Link to="/" aria-label={t('header.home')} className="flex shrink-0 items-center gap-2 rounded-md p-1">
-        <LogoMark className="h-8 w-8" />
-        <span className="hidden font-display text-xl font-semibold lg:block">Vizor</span>
+        <LogoMark className="h-7 w-7" />
+        <span className="hidden text-base font-semibold tracking-tight lg:block">Vizor</span>
       </Link>
+      {hasChart && <span className="hidden h-5 w-px bg-border sm:block" aria-hidden="true" />}
 
       {hasChart ? (
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <input aria-label={t('header.projectName')} value={name} onChange={e => onRename(e.target.value)}
-            className="h-9 w-full min-w-0 max-w-64 truncate rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-input" />
-          <span className="hidden whitespace-nowrap text-xs text-muted-foreground xl:block" role="status">{t(saved ? 'header.saved' : 'header.saving')}</span>
+            className="h-8 w-full min-w-0 max-w-64 truncate rounded-md border border-transparent bg-transparent px-2 text-sm font-medium [field-sizing:content] hover:bg-accent sm:w-auto" />
+          <span className="hidden whitespace-nowrap text-xs text-muted-foreground md:block" role="status">{t(saved ? 'header.saved' : 'header.saving')}</span>
         </div>
       ) : <div className="flex-1" />}
 

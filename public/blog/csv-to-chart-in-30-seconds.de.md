@@ -1,10 +1,8 @@
-Ist die Tabelle ordentlich, sind es ein paar Klicks. Spannend wird es, wenn sie es nicht ist.
-
-## Der kurze Weg
+## So geht es
 
 1. [Vizor öffnen](/app) und die Datei hineinziehen. Zellen kopieren geht auch.
 2. Den vorgeschlagenen Diagrammtyp prüfen.
-3. Einen Titel schreiben, der sagt, was zu sehen ist.
+3. Einen Titel eingeben.
 4. Unter „Exportieren“ das Format wählen und das Bild kopieren oder herunterladen.
 
 ## Eine Tabelle, die sofort funktioniert
@@ -26,8 +24,8 @@ Eine Zeile mit Überschriften, links die Beschriftung, rechts davon nur Zahlen.
 
 **Unten steht eine Summe.** Sie würde zur höchsten Säule. Entfernen Sie die Zeile in der Tabellenansicht.
 
-**Es fehlen Werte.** Eine leere Zelle ist keine Null. Vizor zeigt eine Lücke, und Sie entscheiden, ob sie gefüllt wird.
+**Es fehlen Werte.** Leere Zellen zeigt Vizor als Lücke. Unter „Daten“ können Sie sie mit 0 oder dem Mittelwert füllen.
 
 ## Beim nächsten Mal
 
-Fügen Sie die neue Tabelle in das offene Projekt ein und wählen Sie „Nur Zahlen ersetzen“. Titel, Farben und Größe bleiben, wie sie sind.
+Fügen Sie die neue Tabelle in das offene Projekt ein und wählen Sie „Nur Zahlen ersetzen“. Titel und Farben bleiben erhalten.

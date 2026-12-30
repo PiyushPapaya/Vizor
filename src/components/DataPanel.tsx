@@ -96,8 +96,8 @@ export default function DataPanel({ data, config, filter, onChange, onFilter, on
             <SelectField label={t('data.sortBy')} value={sortBy} onChange={setSortBy}
               options={[{ value: 'label', label: t('table.label') }, ...data.datasets.map(ds => ({ value: ds.id, label: ds.name }))]} />
           </div>
-          <Button variant="outline" size="icon" aria-label={t('data.ascending')} onClick={() => sort(true)}><ArrowUp /></Button>
-          <Button variant="outline" size="icon" aria-label={t('data.descending')} onClick={() => sort(false)}><ArrowDown /></Button>
+          <Button variant="outline" size="icon" className="h-9 w-9" aria-label={t('data.ascending')} onClick={() => sort(true)}><ArrowUp /></Button>
+          <Button variant="outline" size="icon" className="h-9 w-9" aria-label={t('data.descending')} onClick={() => sort(false)}><ArrowDown /></Button>
         </div>
       </section>
 
