@@ -1,979 +1,643 @@
-import { useRef, forwardRef, useImperativeHandle, useMemo } from 'react';
+import { forwardRef, memo, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  AreaChart,
-  Area,
-  ScatterChart,
-  Scatter,
-  RadarChart,
-  Radar,
-  RadialBarChart,
-  RadialBar,
-  ComposedChart,
-  FunnelChart,
-  Funnel,
-  Treemap,
-  LabelList,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  Cell,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ZAxis,
-  ReferenceLine,
-  ReferenceArea,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Funnel, FunnelChart, LabelList, Line,
+  LineChart, Pie, PieChart, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, RadialBar,
+  RadialBarChart, ReferenceArea, ReferenceLine, Scatter, ScatterChart, Tooltip, Treemap, XAxis, YAxis, ZAxis,
 } from 'recharts';
-import { ChartData, ChartConfig, CHART_COLORS, COLOR_SCHEMES, ChartAnnotation } from '@/types/chart';
-import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { useTranslation } from 'react-i18next';
+import { ChartConfig, ChartData } from '@/types/chart';
+import { colorAt, getPalette, seriesColor, textOn } from '@/lib/palette';
+import { formatValue } from '@/lib/format';
+import { SINGLE_SERIES_TYPES } from '@/lib/chart-suggest';
 
 interface ChartRendererProps {
   data: ChartData;
   config: ChartConfig;
+  /** Finished picture for export: no animation, no tooltips. */
+  still?: boolean;
 }
 
-export interface ChartRendererRef {
-  exportToPNG: () => Promise<string | null>;
-  exportToSVG: () => string | null;
+const MAX_POINTS = 500;
+const SAMPLED_POINTS = 200;
+
+const useSize = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, size] as const;
+};
+
+const truncate = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+interface TooltipEntry {
+  name?: string;
+  value?: number;
+  color?: string;
+  payload?: Record<string, unknown>;
 }
 
-const ChartRenderer = forwardRef<ChartRendererRef, ChartRendererProps>(
-  ({ data, config }, ref) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const { width, isMobile, isTablet, isLaptop, isDesktop, isUltraWide } = useResponsiveLayout();
-    
-    useImperativeHandle(ref, () => ({
-      exportToPNG: async () => {
-        if (!containerRef.current) return null;
-        
-        const svg = containerRef.current.querySelector('svg');
-        if (!svg) return null;
+function ChartTooltip({
+  active, payload, label, format, rows,
+}: {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string | number;
+  format: (v: number) => string;
+  rows?: (point: Record<string, unknown>) => { name: string; value: string; color?: string }[];
+}) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload ?? {};
+  const entries = rows
+    ? rows(point)
+    : payload
+        .filter(p => typeof p.value === 'number')
+        .map(p => ({ name: String(p.name), value: format(p.value as number), color: p.color }));
+  const heading = rows ? point.name : label;
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      {heading !== undefined && heading !== '' && <p className="mb-1 font-semibold">{String(heading)}</p>}
+      {entries.map((entry, i) => (
+        <p key={i} className="flex items-center gap-2 leading-5">
+          {entry.color && <span className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: entry.color }} />}
+          <span className="text-muted-foreground">{entry.name}</span>
+          <span className="ml-auto pl-3 font-medium tabular-nums">{entry.value}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
 
-        const svgData = new XMLSerializer().serializeToString(svg);
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        
-        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
+const ChartRenderer = forwardRef<HTMLDivElement, ChartRendererProps>(({ data, config, still = false }, ref) => {
+  const { t, i18n } = useTranslation();
+  const [plotRef, { width, height }] = useSize();
+  const locale = i18n.language;
 
-        return new Promise((resolve) => {
-          img.onload = () => {
-            const ctx = canvas.getContext('2d');
-            if (!ctx) {
-              resolve(canvas.toDataURL('image/png'));
-              return;
-            }
-            canvas.width = img.width * 2;
-            canvas.height = img.height * 2;
-            ctx.scale(2, 2);
-            ctx.fillStyle = 'white';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0);
-            URL.revokeObjectURL(url);
-            resolve(canvas.toDataURL('image/png'));
-          };
-          img.src = url;
-        });
-      },
-      exportToSVG: () => {
-        if (!containerRef.current) return null;
-        const svg = containerRef.current.querySelector('svg');
-        if (!svg) return null;
-        return new XMLSerializer().serializeToString(svg);
-      },
-    }));
+  const visible = useMemo(() => data.datasets.filter(ds => ds.visible), [data.datasets]);
 
-    const colors = useMemo(() => {
-      if (config.colorScheme === 'custom' && config.customColors && config.customColors.length > 0) {
-        return config.customColors;
-      }
-      return COLOR_SCHEMES[config.colorScheme as keyof typeof COLOR_SCHEMES] || CHART_COLORS;
-    }, [config.colorScheme, config.customColors]);
+  // Long tables: every n-th row is enough for the picture and keeps it fluid.
+  const indices = useMemo(() => {
+    const count = data.labels.length;
+    if (count <= MAX_POINTS) return data.labels.map((_, i) => i);
+    return Array.from({ length: SAMPLED_POINTS }, (_, i) => Math.round((i * (count - 1)) / (SAMPLED_POINTS - 1)));
+  }, [data.labels]);
 
-    // Performance thresholds for data sampling
-    const CHART_SAMPLING_THRESHOLD = 500;
-    const MAX_CHART_POINTS = 200;
-
-    // Smart data sampling for large datasets
-    const sampledData = useMemo(() => {
-      const rowCount = data.labels.length;
-      
-      // No sampling needed for smaller datasets
-      if (rowCount <= CHART_SAMPLING_THRESHOLD) {
-        return { labels: data.labels, datasets: data.datasets, isSampled: false };
-      }
-      
-      // For very large datasets, use intelligent sampling
-      const sampleSize = Math.min(MAX_CHART_POINTS, rowCount);
-      const step = rowCount / sampleSize;
-      
-      // Use LTTB-inspired sampling for better visual representation
-      const sampledIndices: number[] = [];
-      
-      // Always include first and last points
-      sampledIndices.push(0);
-      
-      // Sample intermediate points evenly
-      for (let i = 1; i < sampleSize - 1; i++) {
-        const targetIndex = Math.round(i * step);
-        if (targetIndex !== sampledIndices[sampledIndices.length - 1]) {
-          sampledIndices.push(targetIndex);
-        }
-      }
-      
-      // Always include last point
-      if (rowCount > 1) {
-        sampledIndices.push(rowCount - 1);
-      }
-      
-      return {
-        labels: sampledIndices.map(i => data.labels[i]),
-        datasets: data.datasets.map(ds => ({
-          ...ds,
-          values: sampledIndices.map(i => ds.values[i]),
-        })),
-        isSampled: true,
-        originalCount: rowCount,
-        sampledCount: sampledIndices.length,
-      };
-    }, [data.labels, data.datasets]);
-
-    const chartData = useMemo(() => {
-      return sampledData.labels.map((label, index) => {
-        const point: Record<string, string | number> = { name: label };
-        sampledData.datasets.forEach((dataset) => {
-          if (dataset.visible) {
-            point[dataset.name] = dataset.values[index] ?? 0;
-          }
-        });
+  const points = useMemo(
+    () =>
+      indices.map(i => {
+        const point: Record<string, string | number | null> = { name: data.labels[i] };
+        // Addressed by id: names may contain dots, which Recharts reads as paths.
+        visible.forEach(ds => { point[ds.id] = ds.values[i] ?? null; });
         return point;
-      });
-    }, [sampledData]);
+      }),
+    [indices, data.labels, visible]
+  );
 
-    const visibleDatasets = useMemo(() => 
-      data.datasets.filter(ds => ds.visible), 
-      [data.datasets]
-    );
-
-    if (visibleDatasets.length === 0 || data.labels.length === 0) {
-      return (
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="text-center space-y-4 animate-in fade-in-50 duration-300">
-            <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center shadow-lg">
-              <svg className="w-12 h-12 text-muted-foreground/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-lg font-semibold text-foreground">No data to display</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {data.datasets.length === 0 ? 'Import data or load a sample to get started' : 
-                 visibleDatasets.length === 0 ? 'All datasets are hidden. Toggle visibility to display data.' :
-                 'No labels found in dataset'}
-              </p>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const strokeWidth = config.strokeWidth ?? 2;
-    
-    // Enhanced responsive sizing using useResponsiveLayout hook
-    const isSmallMobile = width < 375;
-    
-    // Responsive font sizing with ultra-wide support
-    const baseFontSize = config.fontSize ?? 12;
-    const fontSize = isSmallMobile 
-      ? Math.max(9, baseFontSize - 3)
-      : isMobile 
-        ? Math.max(10, baseFontSize - 2)
-        : isTablet
-          ? baseFontSize
-          : isLaptop
-            ? baseFontSize + 1
-            : isUltraWide
-              ? Math.min(baseFontSize + 3, 16)
-              : baseFontSize;
-    
-    // Responsive bar radius
-    const barRadius = isSmallMobile 
-      ? Math.max(2, (config.barRadius ?? 4) - 2) 
-      : isMobile
-        ? Math.max(3, (config.barRadius ?? 4) - 1)
-        : config.barRadius ?? 4;
-    const opacity = (config.opacity ?? 100) / 100;
-    
-    // Responsive point size
-    const basePointSize = config.pointSize ?? 5;
-    const pointSize = isSmallMobile 
-      ? Math.max(2, basePointSize - 2)
-      : isMobile 
-        ? Math.max(3, basePointSize - 1) 
-        : isUltraWide
-          ? Math.min(basePointSize + 2, 8)
-          : basePointSize;
-    
-    // Responsive stroke width
-    const mobileStrokeWidth = isSmallMobile 
-      ? Math.max(1.5, strokeWidth - 0.5)
-      : isMobile
-        ? Math.max(1.5, strokeWidth - 0.3)
-        : isUltraWide
-          ? Math.min(strokeWidth + 0.5, 3)
-          : strokeWidth;
-    
-    // New config options with defaults
-    const showXAxis = config.showXAxis !== false;
-    const showYAxis = config.showYAxis !== false;
-    const xAxisRotation = config.xAxisRotation ?? 0;
-    const yAxisTickCount = isMobile ? Math.min(4, config.yAxisTickCount ?? 5) : config.yAxisTickCount ?? 5;
-    const fillOpacity = (config.fillOpacity ?? 30) / 100;
-    
-    // Dynamic bar sizing based on number of data points and datasets
-    const dataPointCount = data.labels.length;
-    const datasetCount = visibleDatasets.length;
-    
-    // Calculate optimal bar gaps based on data density
-    const calculateBarGap = () => {
-      const baseGap = config.barGap ?? 4;
-      if (dataPointCount > 50) return Math.max(0, baseGap - 3);
-      if (dataPointCount > 20) return Math.max(1, baseGap - 2);
-      if (dataPointCount > 10) return Math.max(2, baseGap - 1);
-      return baseGap;
-    };
-    
-    const calculateBarCategoryGap = () => {
-      const baseGap = config.barCategoryGap ?? 20;
-      if (dataPointCount > 50) return Math.max(5, baseGap - 15);
-      if (dataPointCount > 20) return Math.max(8, baseGap - 10);
-      if (dataPointCount > 10) return Math.max(12, baseGap - 5);
-      return baseGap;
-    };
-    
-    const barGap = isMobile ? Math.max(0, calculateBarGap() - 2) : calculateBarGap();
-    const barCategoryGap = isMobile ? Math.max(5, calculateBarCategoryGap() - 5) : calculateBarCategoryGap();
-    const pieStartAngle = config.pieStartAngle ?? 90;
-    const pieInnerRadius = config.pieInnerRadius ?? 0;
-    const sharedTooltip = config.sharedTooltip !== false;
-    const dataLabelPosition = config.dataLabelPosition ?? 'top';
-
-    const tooltipStyleType = config.tooltipStyle ?? 'default';
-    const tooltipStyle = { 
-      backgroundColor: tooltipStyleType === 'minimal' ? 'hsl(var(--background))' : 'hsl(var(--card))', 
-      border: tooltipStyleType === 'minimal' ? 'none' : '1px solid hsl(var(--border))',
-      borderRadius: tooltipStyleType === 'minimal' ? '6px' : '12px',
-      boxShadow: tooltipStyleType === 'minimal' ? '0 4px 12px rgba(0,0,0,0.1)' : '0 20px 60px -15px rgba(0,0,0,0.3)',
-      padding: tooltipStyleType === 'minimal' ? '4px 8px' : '8px 12px',
-      fontSize: Math.max(10, fontSize - 1),
-    };
-    
-    const tooltipLabelStyle = {
-      color: 'hsl(var(--foreground))',
-      fontWeight: 600,
-      marginBottom: tooltipStyleType === 'minimal' ? '4px' : '8px',
-    };
-    
-    const tooltipItemStyle = {
-      color: 'hsl(var(--foreground))',
-      padding: tooltipStyleType === 'minimal' ? '2px 0' : '4px 0',
-    };
-
-    // Axis formatting function
-    const formatAxisValue = (value: number) => {
-      const format = config.axisFormat ?? 'number';
-      const decimals = config.axisDecimals ?? 0;
-      const currency = config.axisCurrency ?? '$';
-      
-      if (format === 'currency') {
-        return `${currency}${value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
-      } else if (format === 'percent') {
-        return `${value.toFixed(decimals)}%`;
-      } else if (format === 'compact') {
-        if (Math.abs(value) >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
-        if (Math.abs(value) >= 1000) return `${(value / 1000).toFixed(1)}K`;
-        return value.toFixed(decimals);
-      }
-      return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-    };
-
-    const axisStyle = {
-      tick: { fill: 'hsl(var(--muted-foreground))', fontSize: Math.max(9, fontSize - 1) },
-      stroke: 'hsl(var(--border))',
-      strokeWidth: 1,
-    };
-    
-    // Auto-rotate x-axis labels based on data size and label length
-    const autoRotateAngle = (() => {
-      if (config.xAxisRotation !== undefined) return config.xAxisRotation;
-      
-      const avgLabelLength = data.labels.reduce((sum, l) => sum + String(l).length, 0) / Math.max(1, data.labels.length);
-      
-      if (dataPointCount > 30) return -45;
-      if (dataPointCount > 15 && avgLabelLength > 8) return -45;
-      if (dataPointCount > 10 && avgLabelLength > 12) return -30;
-      if (avgLabelLength > 15) return -30;
-      return 0;
-    })();
-    
-    // Axis titles (rendered as recharts axis labels when provided)
-    const xAxisLabel = config.xAxisLabel?.trim();
-    const yAxisLabel = config.yAxisLabel?.trim();
-
-    const xAxisProps = {
-      ...axisStyle,
-      angle: autoRotateAngle,
-      textAnchor: autoRotateAngle !== 0 ? 'end' as const : 'middle' as const,
-      height: (autoRotateAngle !== 0 ? 60 + Math.abs(autoRotateAngle) / 2 : 30) + (xAxisLabel ? 24 : 0),
-      // Truncate long labels
-      tickFormatter: (value: string) => {
-        const maxLen = dataPointCount > 20 ? 8 : dataPointCount > 10 ? 12 : 20;
-        return String(value).length > maxLen ? `${String(value).slice(0, maxLen)}…` : String(value);
-      },
-      // Reduce tick count for very large datasets
-      interval: dataPointCount > 50 ? Math.ceil(dataPointCount / 25) - 1 :
-                dataPointCount > 20 ? Math.ceil(dataPointCount / 15) - 1 : 0,
-      ...(xAxisLabel
-        ? { label: { value: xAxisLabel, position: 'insideBottom' as const, offset: -2, fill: 'hsl(var(--foreground))', fontSize } }
-        : {}),
-    };
-
-    const yAxisProps = {
-      ...axisStyle,
-      tickFormatter: formatAxisValue,
-      tickCount: yAxisTickCount,
-      domain: [config.yAxisMin ?? 'auto', config.yAxisMax ?? 'auto'] as [number | 'auto', number | 'auto'],
-      width: yAxisLabel ? 72 : undefined,
-      ...(yAxisLabel
-        ? { label: { value: yAxisLabel, angle: -90, position: 'insideLeft' as const, style: { textAnchor: 'middle' as const }, fill: 'hsl(var(--foreground))', fontSize } }
-        : {}),
-    };
-
-    const legendWrapperStyle: React.CSSProperties = {
-      paddingTop: config.legendPosition === 'top' ? (isSmallMobile ? 4 : isMobile ? 6 : isTablet ? 8 : 10) : undefined,
-      paddingBottom: config.legendPosition === 'bottom' ? (isSmallMobile ? 8 : isMobile ? 12 : isTablet ? 16 : 20) : undefined,
-      paddingLeft: config.legendPosition === 'left' ? (isSmallMobile ? 4 : isMobile ? 6 : isTablet ? 8 : 10) : undefined,
-      paddingRight: config.legendPosition === 'right' ? (isSmallMobile ? 4 : isMobile ? 6 : isTablet ? 8 : 10) : undefined,
-      fontSize: isSmallMobile ? 10 : isMobile ? 11 : isTablet ? 12 : isUltraWide ? 14 : Math.max(13, fontSize + 2),
-    };
-
-    // Force horizontal legend layout on mobile for better space usage
-    const mobileLegendPosition = isMobile ? 'bottom' : config.legendPosition;
-    const mobileLegendLayout = isMobile ? 'horizontal' : (config.legendPosition === 'left' || config.legendPosition === 'right' ? 'vertical' : 'horizontal');
-
-    const legendProps = {
-      wrapperStyle: legendWrapperStyle,
-      iconSize: isSmallMobile ? 10 : isMobile ? 12 : isTablet ? 14 : isUltraWide ? 18 : 16,
-      verticalAlign: (mobileLegendPosition === 'top' || mobileLegendPosition === 'bottom' ? mobileLegendPosition : 'bottom') as 'top' | 'bottom',
-      align: (mobileLegendPosition === 'left' || mobileLegendPosition === 'right' ? mobileLegendPosition : 'center') as 'left' | 'right' | 'center',
-      layout: mobileLegendLayout as 'vertical' | 'horizontal',
-    };
-
-    const animDuration = config.animated ? 600 : 0;
-
-    // Custom dot renderer for pointStyle
-    const renderCustomDot = (color: string) => (props: { cx?: number; cy?: number; fill?: string }) => {
-      const { cx, cy } = props;
-      if (!cx || !cy) return null;
-      
-      const pointStyle = config.pointStyle || 'circle';
-      const size = pointSize;
-      
-      if (pointStyle === 'none') return null;
-      
-      switch (pointStyle) {
-        case 'square':
-          return <rect x={cx - size} y={cy - size} width={size * 2} height={size * 2} fill={color} fillOpacity={opacity} />;
-        case 'diamond':
-          return (
-            <polygon 
-              points={`${cx},${cy - size * 1.3} ${cx + size * 1.3},${cy} ${cx},${cy + size * 1.3} ${cx - size * 1.3},${cy}`} 
-              fill={color} 
-              fillOpacity={opacity}
-            />
-          );
-        case 'triangle':
-          return (
-            <polygon 
-              points={`${cx},${cy - size * 1.3} ${cx + size * 1.3},${cy + size} ${cx - size * 1.3},${cy + size}`} 
-              fill={color} 
-              fillOpacity={opacity}
-            />
-          );
-        case 'circle':
-        default:
-          return <circle cx={cx} cy={cy} r={size} fill={color} fillOpacity={opacity} />;
-      }
-    };
-
-    // Grid configuration
-    const getGridDashArray = () => {
-      switch (config.gridType) {
-        case 'solid': return '0';
-        case 'dashed': return '5 5';
-        case 'dotted': return '2 2';
-        case 'none': return '0';
-        default: return '3 3';
-      }
-    };
-    
-    const gridOpacity = config.gridType === 'none' ? 0 : (config.gridOpacity ?? 30) / 100;
-    const gridStroke = "hsl(var(--border))";
-    const gridStrokeWidth = config.gridSize ?? 1;
-
-    const annotations = config.annotations?.filter(a => a.visible) || [];
-
-    const renderAnnotations = (chartType: string) => {
-      return annotations.map(annotation => {
-        if (annotation.type === 'referenceLine' || annotation.type === 'line') {
-          if (annotation.orientation === 'horizontal') {
-            return (
-              <ReferenceLine 
-                key={annotation.id}
-                y={annotation.value} 
-                stroke={annotation.color}
-                strokeDasharray={annotation.strokeDasharray}
-                strokeWidth={2}
-                label={{ 
-                  value: annotation.label, 
-                  position: 'right',
-                  fill: annotation.color,
-                  fontSize: fontSize - 1
-                }}
-              />
-            );
-          } else {
-            return (
-              <ReferenceLine 
-                key={annotation.id}
-                x={annotation.value} 
-                stroke={annotation.color}
-                strokeDasharray={annotation.strokeDasharray}
-                strokeWidth={2}
-                label={{ 
-                  value: annotation.label, 
-                  position: 'top',
-                  fill: annotation.color,
-                  fontSize: fontSize - 1
-                }}
-              />
-            );
-          }
-        } else if (annotation.type === 'area' && annotation.y1 !== undefined && annotation.y2 !== undefined) {
-          return (
-            <ReferenceArea
-              key={annotation.id}
-              y1={annotation.y1}
-              y2={annotation.y2}
-              fill={annotation.color}
-              fillOpacity={0.2}
-              label={{ 
-                value: annotation.label, 
-                position: 'top',
-                fill: annotation.color,
-                fontSize: fontSize - 1
-              }}
-            />
-          );
-        }
-        return null;
-      });
-    };
-
-    const renderChart = () => {
-      // Mobile-optimized margins
-      const chartMargins = {
-        top: isMobile ? 15 : 30,
-        right: isSmallMobile ? 10 : isMobile ? 15 : 40,
-        left: isSmallMobile ? 20 : isMobile ? 25 : 30,
-        bottom: isMobile ? 25 : 30,
-      };
-      
-      const commonProps = {
-        data: chartData,
-        margin: chartMargins,
-      };
-
-      switch (config.type) {
-        case 'line':
-          return (
-            <LineChart {...commonProps}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              {showXAxis && <XAxis dataKey="name" {...xAxisProps} />}
-              {showYAxis && <YAxis {...yAxisProps} />}
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} shared={sharedTooltip} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {renderAnnotations('line')}
-              {visibleDatasets.map((dataset, i) => (
-                <Line
-                  key={dataset.id}
-                  type={config.smooth ? 'monotone' : 'linear'}
-                  dataKey={dataset.name}
-                  stroke={colors[i % colors.length]}
-                  strokeWidth={mobileStrokeWidth + 0.5}
-                  strokeOpacity={opacity}
-                  dot={config.pointStyle === 'none' ? false : renderCustomDot(colors[i % colors.length])}
-                  activeDot={{ 
-                    r: pointSize + 3, 
-                    strokeWidth: 3,
-                    stroke: colors[i % colors.length],
-                    fill: 'hsl(var(--background))',
-                    fillOpacity: 1
-                  }}
-                  animationDuration={animDuration}
-                >
-                  {config.showDataLabels && <LabelList dataKey={dataset.name} position={dataLabelPosition} fontSize={fontSize - 1} />}
-                </Line>
-              ))}
-            </LineChart>
-          );
-
-        case 'bar':
-          return (
-            <BarChart {...commonProps} barGap={barGap} barCategoryGap={`${barCategoryGap}%`}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              {showXAxis && <XAxis dataKey="name" {...xAxisProps} />}
-              {showYAxis && <YAxis {...yAxisProps} />}
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ fill: 'hsl(var(--muted) / 0.2)' }} shared={sharedTooltip} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {renderAnnotations('bar')}
-              {visibleDatasets.map((dataset, i) => (
-                <Bar
-                  key={dataset.id}
-                  dataKey={dataset.name}
-                  fill={colors[i % colors.length]}
-                  fillOpacity={opacity}
-                  radius={[barRadius + 2, barRadius + 2, 0, 0]}
-                  animationDuration={animDuration}
-                  stackId={config.stacked ? 'stack' : undefined}
-                >
-                  {config.showDataLabels && <LabelList dataKey={dataset.name} position={dataLabelPosition} fontSize={fontSize - 1} />}
-                </Bar>
-              ))}
-            </BarChart>
-          );
-
-        case 'barHorizontal':
-          return (
-            <BarChart {...commonProps} layout="vertical" barGap={barGap} barCategoryGap={`${barCategoryGap}%`}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              {showXAxis && <XAxis type="number" {...yAxisProps} />}
-              {showYAxis && <YAxis dataKey="name" type="category" {...axisStyle} width={80} />}
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={{ fill: 'hsl(var(--muted) / 0.3)' }} shared={sharedTooltip} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {visibleDatasets.map((dataset, i) => (
-                <Bar
-                  key={dataset.id}
-                  dataKey={dataset.name}
-                  fill={colors[i % colors.length]}
-                  fillOpacity={opacity}
-                  radius={[0, barRadius, barRadius, 0]}
-                  animationDuration={animDuration}
-                  stackId={config.stacked ? 'stack' : undefined}
-                >
-                  {config.showDataLabels && <LabelList dataKey={dataset.name} position="right" fontSize={fontSize - 2} />}
-                </Bar>
-              ))}
-            </BarChart>
-          );
-
-        case 'area':
-          return (
-            <AreaChart {...commonProps}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              {showXAxis && <XAxis dataKey="name" {...xAxisProps} />}
-              {showYAxis && <YAxis {...yAxisProps} />}
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} shared={sharedTooltip} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {visibleDatasets.map((dataset, i) => (
-                <Area
-                  key={dataset.id}
-                  type={config.smooth ? 'monotone' : 'linear'}
-                  dataKey={dataset.name}
-                  stroke={colors[i % colors.length]}
-                  strokeWidth={strokeWidth + 0.5}
-                  fill={colors[i % colors.length]}
-                  fillOpacity={fillOpacity}
-                  animationDuration={animDuration}
-                  stackId={config.stacked ? 'stack' : undefined}
-                />
-              ))}
-            </AreaChart>
-          );
-
-        case 'scatter':
-          return (
-            <ScatterChart {...commonProps}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              <XAxis type="number" dataKey="x" name="x" {...axisStyle} />
-              <YAxis type="number" dataKey="y" name="y" {...axisStyle} />
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={false} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {visibleDatasets.map((dataset, i) => (
-                <Scatter
-                  key={dataset.id}
-                  name={dataset.name}
-                  data={dataset.values.map((v, idx) => ({ x: idx + 1, y: v, name: data.labels[idx] }))}
-                  fill={colors[i % colors.length]}
-                  fillOpacity={opacity}
-                  animationDuration={animDuration}
-                />
-              ))}
-            </ScatterChart>
-          );
-
-        case 'bubble':
-          const bubbleData = data.labels.map((label, idx) => ({
-            name: label,
-            x: idx + 1,
-            y: visibleDatasets[0]?.values[idx] ?? 0,
-            z: visibleDatasets[1]?.values[idx] ?? visibleDatasets[0]?.values[idx] ?? 10,
-          }));
-          return (
-            <ScatterChart {...commonProps}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              <XAxis type="number" dataKey="x" name="Index" {...axisStyle} />
-              <YAxis type="number" dataKey="y" name="Value" {...axisStyle} />
-              <ZAxis type="number" dataKey="z" range={[60, 400]} />
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} cursor={false} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              <Scatter name="Data" data={bubbleData} animationDuration={animDuration}>
-                {bubbleData.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={colors[index % colors.length]} fillOpacity={opacity * 0.8} />
-                ))}
-              </Scatter>
-            </ScatterChart>
-          );
-
-        case 'pie':
-          const pieData = data.labels.map((label, i) => ({
-            name: label,
-            value: visibleDatasets[0]?.values[i] ?? 0,
-          }));
-          const pieLabelPos = config.pieLabelPosition ?? 'outside';
-          return (
-            <PieChart>
-              <Pie
-                data={pieData}
-                cx="50%"
-                cy="50%"
-                innerRadius={pieInnerRadius > 0 ? `${pieInnerRadius}%` : 0}
-                outerRadius="70%"
-                startAngle={pieStartAngle}
-                endAngle={pieStartAngle - 360}
-                paddingAngle={3}
-                dataKey="value"
-                label={config.showDataLabels ? ({ name, percent }) => {
-                  const truncName = name && name.length > 12 ? name.slice(0, 10) + '…' : name;
-                  if (pieLabelPos === 'inside') return `${(percent * 100).toFixed(0)}%`;
-                  if (pieLabelPos === 'outside') return `${truncName} ${(percent * 100).toFixed(0)}%`;
-                  return `${truncName}`;
-                } : false}
-                labelLine={config.showDataLabels && pieLabelPos === 'outside'}
-                animationDuration={animDuration}
-                stroke="hsl(var(--background))"
-                strokeWidth={3}
-              >
-                {pieData.map((_, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={colors[index % colors.length]} 
-                    fillOpacity={opacity}
-                  />
-                ))}
-              </Pie>
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-            </PieChart>
-          );
-
-        case 'donut':
-          const donutData = data.labels.map((label, i) => ({
-            name: label,
-            value: visibleDatasets[0]?.values[i] ?? 0,
-          }));
-          const donutLabelPos = config.pieLabelPosition ?? 'outside';
-          const donutInnerRadius = Math.max(pieInnerRadius, 45); // minimum 45% for donut
-          return (
-            <PieChart>
-              <Pie
-                data={donutData}
-                cx="50%"
-                cy="50%"
-                innerRadius={`${donutInnerRadius}%`}
-                outerRadius="70%"
-                startAngle={pieStartAngle}
-                endAngle={pieStartAngle - 360}
-                paddingAngle={4}
-                dataKey="value"
-                label={config.showDataLabels ? ({ name, percent }) => {
-                  const truncName = name && name.length > 12 ? name.slice(0, 10) + '…' : name;
-                  if (donutLabelPos === 'inside') return `${(percent * 100).toFixed(0)}%`;
-                  return `${truncName}`;
-                } : false}
-                labelLine={config.showDataLabels && donutLabelPos === 'outside'}
-                animationDuration={animDuration}
-                stroke="hsl(var(--background))"
-                strokeWidth={3}
-              >
-                {donutData.map((_, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={colors[index % colors.length]} 
-                    fillOpacity={opacity}
-                  />
-                ))}
-              </Pie>
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-            </PieChart>
-          );
-
-        case 'radar':
-          return (
-            <RadarChart cx="50%" cy="50%" outerRadius="65%" data={chartData}>
-              <PolarGrid stroke="hsl(var(--border))" />
-              <PolarAngleAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: fontSize }} />
-              <PolarRadiusAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: fontSize - 1 }} />
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {visibleDatasets.map((dataset, i) => (
-                <Radar
-                  key={dataset.id}
-                  name={dataset.name}
-                  dataKey={dataset.name}
-                  stroke={colors[i % colors.length]}
-                  strokeWidth={strokeWidth}
-                  fill={colors[i % colors.length]}
-                  fillOpacity={opacity * 0.3}
-                  animationDuration={animDuration}
-                />
-              ))}
-            </RadarChart>
-          );
-
-        case 'radialBar':
-          const radialData = data.labels.map((label, i) => ({
-            name: label,
-            value: visibleDatasets[0]?.values[i] ?? 0,
-            fill: colors[i % colors.length],
-          }));
-          return (
-            <RadialBarChart 
-              cx="50%" 
-              cy="50%" 
-              innerRadius="20%" 
-              outerRadius="85%" 
-              data={radialData}
-              startAngle={180}
-              endAngle={-180}
-            >
-              <RadialBar
-                dataKey="value"
-                cornerRadius={barRadius}
-                animationDuration={animDuration}
-              >
-                {config.showDataLabels && <LabelList dataKey="name" position="insideStart" fill="hsl(var(--foreground))" fontSize={fontSize - 2} />}
-              </RadialBar>
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-            </RadialBarChart>
-          );
-
-        case 'composed':
-          return (
-            <ComposedChart {...commonProps}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              <XAxis dataKey="name" {...axisStyle} />
-              <YAxis {...axisStyle} />
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              {visibleDatasets.map((dataset, index) => {
-                const color = colors[index % colors.length];
-                if (index % 2 === 0) {
-                  return (
-                    <Bar
-                      key={dataset.id}
-                      dataKey={dataset.name}
-                      fill={color}
-                      fillOpacity={opacity}
-                      radius={[barRadius, barRadius, 0, 0]}
-                      animationDuration={animDuration}
-                    />
-                  );
-                }
-                return (
-                  <Line
-                    key={dataset.id}
-                    type="monotone"
-                    dataKey={dataset.name}
-                    stroke={color}
-                    strokeWidth={strokeWidth}
-                    dot={{ fill: color, r: 4 }}
-                    animationDuration={animDuration}
-                  />
-                );
-              })}
-            </ComposedChart>
-          );
-
-        case 'funnel':
-          const funnelData = data.labels.map((label, i) => ({
-            name: label,
-            value: visibleDatasets[0]?.values[i] ?? 0,
-            fill: colors[i % colors.length],
-          })).sort((a, b) => b.value - a.value);
-          return (
-            <FunnelChart>
-              <Funnel
-                dataKey="value"
-                data={funnelData}
-                isAnimationActive={config.animated}
-                animationDuration={animDuration}
-              >
-                <LabelList position="center" fill="white" stroke="none" fontSize={fontSize} dataKey="name" />
-              </Funnel>
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-            </FunnelChart>
-          );
-
-        case 'treemap':
-          const treemapData = data.labels.map((label, i) => ({
-            name: label,
-            size: visibleDatasets[0]?.values[i] ?? 0,
-            fill: colors[i % colors.length],
-          }));
-          return (
-            <Treemap
-              data={treemapData}
-              dataKey="size"
-              aspectRatio={4 / 3}
-              stroke="hsl(var(--background))"
-              fill="hsl(var(--primary))"
-              animationDuration={animDuration}
-              content={({ x, y, width, height, index }) => {
-                const item = treemapData[index];
-                return (
-                  <g>
-                    <rect
-                      x={x}
-                      y={y}
-                      width={width}
-                      height={height}
-                      fill={item.fill}
-                      fillOpacity={opacity}
-                      stroke="hsl(var(--background))"
-                      strokeWidth={2}
-                    />
-                    {width > 50 && height > 30 && (
-                      <text
-                        x={x + width / 2}
-                        y={y + height / 2}
-                        textAnchor="middle"
-                        fill="white"
-                        fontSize={Math.min(fontSize, Math.floor(width / 8))}
-                        fontWeight="600"
-                      >
-                        {item.name}
-                      </text>
-                    )}
-                  </g>
-                );
-              }}
-            >
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-            </Treemap>
-          );
-
-        case 'waterfall':
-          const waterfallData = data.labels.map((label, i) => {
-            const val = visibleDatasets[0]?.values[i] ?? 0;
-            const prevSum = visibleDatasets[0]?.values.slice(0, i).reduce((a, b) => a + b, 0) ?? 0;
-            return {
-              name: label,
-              value: val,
-              start: prevSum,
-              end: prevSum + val,
-              isPositive: val >= 0,
-            };
-          });
-          return (
-            <BarChart {...commonProps} data={waterfallData}>
-              {config.showGrid && <CartesianGrid strokeDasharray={getGridDashArray()} opacity={gridOpacity} stroke={gridStroke} strokeWidth={gridStrokeWidth} />}
-              <XAxis dataKey="name" {...axisStyle} />
-              <YAxis {...axisStyle} />
-              {config.showTooltip && <Tooltip contentStyle={tooltipStyle} labelStyle={tooltipLabelStyle} itemStyle={tooltipItemStyle} />}
-              {config.showLegend && <Legend {...legendProps} />}
-              <ReferenceLine y={0} stroke="hsl(var(--muted-foreground))" />
-              <Bar dataKey="start" stackId="waterfall" fill="transparent" animationDuration={0} />
-              <Bar dataKey="value" stackId="waterfall" animationDuration={animDuration} radius={[barRadius, barRadius, barRadius, barRadius]}>
-                {waterfallData.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.isPositive ? colors[0] : colors[4]} 
-                    fillOpacity={opacity}
-                  />
-                ))}
-                {config.showDataLabels && <LabelList dataKey="value" position="top" fontSize={fontSize - 2} />}
-              </Bar>
-            </BarChart>
-          );
-
-        default:
-          return null;
-      }
-    };
-
-    const chart = renderChart();
-    if (!chart) {
-      return (
-        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-          <p>Unsupported chart type</p>
-        </div>
-      );
-    }
-
+  if (visible.length === 0 || data.labels.length === 0) {
     return (
-      <div 
-        ref={containerRef} 
-        className={`w-full h-full transition-gpu flex flex-col relative ${isUltraWide ? 'max-w-[1600px] mx-auto' : ''}`}
-        style={{ minHeight: Math.min(300, window.innerHeight - 200), backgroundColor: config.backgroundColor || 'transparent' }}
-      >
-        {/* Data sampling indicator */}
-        {sampledData.isSampled && (
-          <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-medium border border-amber-500/20">
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span>Optimized: {sampledData.sampledCount?.toLocaleString()} of {sampledData.originalCount?.toLocaleString()} points</span>
-          </div>
-        )}
-        {config.title && (
-          <h2 className="text-center font-semibold text-lg mb-2 flex-shrink-0 pt-2" style={{ fontSize: fontSize + 4 }}>
-            {config.title}
-          </h2>
-        )}
-        <div className="flex-1 min-h-0">
-          <ResponsiveContainer width="100%" height="100%">
-            {chart}
-          </ResponsiveContainer>
-        </div>
+      <div className="flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+        {data.datasets.length > 0 && data.labels.length > 0 ? t('chart.allHidden') : t('chart.noData')}
       </div>
     );
   }
-);
 
+  const type = config.type;
+  const palette = getPalette(config);
+  const format = (v: number) => formatValue(v, config, locale);
+  const compact = width > 0 && width < 480;
+  const fontSize = Math.max(10, (config.fontSize ?? 12) - (compact ? 1 : 0));
+  const charWidth = fontSize * 0.56;
+  const animate = !still && config.animated !== false && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animation = { isAnimationActive: animate, animationDuration: 500 };
+  const opacity = (config.opacity ?? 100) / 100;
+  const strokeWidth = config.strokeWidth ?? 2;
+  const radius = config.barRadius ?? 4;
+  const stackId = config.stacked ? 'stack' : undefined;
+
+  const single = SINGLE_SERIES_TYPES.includes(type);
+  const main = visible.find(ds => ds.id === config.seriesId) ?? visible[0];
+  const slices = indices.map((i, position) => ({
+    name: data.labels[i],
+    value: main.values[i],
+    fill: colorAt(palette, position),
+  }));
+  // Parts of a whole cannot be missing, zero or negative.
+  const parts = slices.filter((s): s is { name: string; value: number; fill: string } => s.value !== null && s.value > 0);
+  const partsTotal = parts.reduce((sum, s) => sum + s.value, 0);
+  const share = (v: number) =>
+    (v / (partsTotal || 1)).toLocaleString(locale, { style: 'percent', maximumFractionDigits: 1 });
+
+  const isPie = type === 'pie' || type === 'donut';
+  const showLabels = config.showDataLabels ?? isPie;
+
+  /* ---------- Legend: drawn here, so that it also ends up in the export ---------- */
+
+  const legend: { name: string; color: string }[] =
+    type === 'waterfall'
+      ? [{ name: t('chart.increase'), color: palette[0] }, { name: t('chart.decrease'), color: colorAt(palette, 1) }]
+      : isPie || type === 'radialBar'
+        ? (isPie ? parts : slices).map(s => ({ name: s.name, color: s.fill }))
+        : type === 'bubble' || type === 'funnel' || type === 'treemap'
+          ? []
+          : (type === 'scatter' && visible.length > 1 ? visible.slice(1) : visible).map(ds => ({
+              name: ds.name,
+              color: seriesColor(data, config, ds),
+            }));
+  const showLegend = config.showLegend && legend.length > (isPie || type === 'radialBar' ? 0 : 1);
+  const legendSide = !compact && (config.legendPosition === 'left' || config.legendPosition === 'right');
+
+  const legendElement = showLegend && (
+    <ul
+      className={legendSide
+        ? 'flex max-h-full w-40 shrink-0 flex-col justify-center gap-1.5 overflow-hidden px-2'
+        : 'flex shrink-0 flex-wrap gap-x-4 gap-y-1'}
+      style={{ fontSize }}
+    >
+      {legend.slice(0, 24).map((item, i) => (
+        <li key={i} className="flex min-w-0 items-center gap-1.5">
+          <span data-swatch className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />
+          <span data-text className={legendSide ? 'min-w-0 break-words' : 'truncate'}>{truncate(item.name, 40)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  /* ---------- Axes ---------- */
+
+  const ink = 'hsl(var(--muted-foreground))';
+  const tick = { fill: ink, fontSize };
+  const grid = config.showGrid && config.gridType !== 'none' && {
+    stroke: 'hsl(var(--border))',
+    strokeOpacity: Math.min(1, (config.gridOpacity ?? 100) / 100),
+    strokeWidth: config.gridSize ?? 1,
+    strokeDasharray: { dashed: '5 5', dotted: '2 3' }[config.gridType as string],
+  };
+
+  const values = visible.flatMap(ds => ds.values).filter((v): v is number => v !== null);
+  const extremes = values.length ? values.reduce(([lo, hi], v) => [Math.min(lo, v), Math.max(hi, v)], [values[0], values[0]]) : [0, 0];
+  const valueWidth = Math.ceil(Math.max(...extremes.map(v => format(Math.round(v * 1.1)).length), 2) * charWidth) + 14;
+
+  const plotWidth = Math.max(1, width - valueWidth);
+  const longest = Math.min(22, points.reduce((max, p) => Math.max(max, String(p.name).length), 0));
+  const slot = plotWidth / Math.max(1, points.length);
+  const angle = config.xAxisRotation ?? (longest * charWidth > slot - 6 ? -40 : 0);
+  const slant = Math.abs(Math.sin((angle * Math.PI) / 180));
+  const labelRoom = angle === 0 ? fontSize + 14 : Math.ceil(longest * charWidth * slant + fontSize + 12);
+  const xTitle = config.xAxisLabel?.trim();
+  const yTitle = config.yAxisLabel?.trim();
+  const titleRoom = fontSize + 10;
+
+  const verticalTitle = (value: string) => ({
+    value, angle: -90, position: 'insideLeft' as const, fill: ink, fontSize, style: { textAnchor: 'middle' as const },
+  });
+  const horizontalTitle = (value: string) => ({ value, position: 'insideBottom' as const, offset: 4, fill: ink, fontSize });
+
+  const categoryAxis = (
+    <XAxis
+      dataKey="name"
+      hide={config.showXAxis === false}
+      tick={tick}
+      tickLine={false}
+      stroke="hsl(var(--axis))"
+      angle={angle}
+      textAnchor={angle === 0 ? 'middle' : angle < 0 ? 'end' : 'start'}
+      height={labelRoom + (xTitle ? titleRoom : 0)}
+      tickMargin={6}
+      interval={angle === 0 && slot > longest * charWidth ? 0 : Math.max(0, Math.ceil((fontSize * 2) / slot) - 1)}
+      tickFormatter={(v: string) => truncate(String(v), 22)}
+      label={xTitle ? horizontalTitle(xTitle) : undefined}
+    />
+  );
+  // Lengths and areas are only honest when they start at zero.
+  const fromZero = ['bar', 'barHorizontal', 'area', 'composed', 'waterfall'].includes(config.type);
+  const domain: [number | 'auto', number | 'auto'] = [
+    config.yAxisMin ?? (fromZero && extremes[0] >= 0 ? 0 : 'auto'),
+    config.yAxisMax ?? (fromZero && extremes[1] <= 0 ? 0 : 'auto'),
+  ];
+  const valueAxisProps = {
+    type: 'number' as const,
+    tick,
+    tickLine: false,
+    axisLine: false,
+    tickFormatter: format,
+    tickCount: config.yAxisTickCount ?? 5,
+    domain,
+    allowDataOverflow: config.yAxisMin !== undefined || config.yAxisMax !== undefined,
+  };
+  const valueAxis = (
+    <YAxis
+      {...valueAxisProps}
+      hide={config.showYAxis === false}
+      width={valueWidth + (yTitle ? titleRoom : 0)}
+      label={yTitle ? verticalTitle(yTitle) : undefined}
+    />
+  );
+  const zeroLine = extremes[0] < 0 && <ReferenceLine y={0} stroke="hsl(var(--axis))" />;
+
+  const tooltip = !still && config.showTooltip && (
+    <Tooltip
+      content={<ChartTooltip format={format} />}
+      cursor={{ fill: 'hsl(var(--foreground) / 0.05)', stroke: 'hsl(var(--foreground) / 0.25)' }}
+      isAnimationActive={false}
+    />
+  );
+  const partTooltip = !still && config.showTooltip && (
+    <Tooltip
+      isAnimationActive={false}
+      content={
+        <ChartTooltip
+          format={format}
+          rows={p => {
+            const value = p.value as number | null;
+            if (typeof value !== 'number') return [];
+            const row = { name: main.name, value: format(value), color: p.fill as string };
+            return isPie || type === 'treemap' ? [row, { name: t('chart.share'), value: share(value) }] : [row];
+          }}
+        />
+      }
+    />
+  );
+
+  const valueLabels = (key: string, position: 'top' | 'right' | 'center' | 'bottom') =>
+    showLabels && (
+      <LabelList
+        dataKey={key}
+        position={position}
+        fontSize={fontSize - 1}
+        fill="hsl(var(--foreground))"
+        formatter={(v: unknown) => (typeof v === 'number' ? format(v) : '')}
+      />
+    );
+  const labelPosition = config.dataLabelPosition === 'center' ? 'center' : config.dataLabelPosition === 'bottom' ? 'bottom' : 'top';
+
+  const notes = (config.annotations ?? []).filter(a => a.visible);
+  const annotations = (horizontal: boolean) =>
+    notes.map(note => {
+      const label = { value: note.label, fill: note.color, fontSize: fontSize - 1 };
+      if (note.type === 'area') {
+        const span = horizontal ? { x1: note.y1, x2: note.y2 } : { y1: note.y1, y2: note.y2 };
+        return <ReferenceArea key={note.id} {...span} fill={note.color} fillOpacity={0.14} ifOverflow="extendDomain" label={{ ...label, position: 'insideTopRight' }} />;
+      }
+      const marksCategory = note.orientation === 'vertical';
+      const at = marksCategory ? note.category : note.value;
+      if (at === undefined) return null;
+      const place = marksCategory === horizontal ? { y: at } : { x: at };
+      return (
+        <ReferenceLine
+          key={note.id}
+          {...place}
+          stroke={note.color}
+          strokeWidth={1.5}
+          strokeDasharray={note.strokeDasharray}
+          ifOverflow="extendDomain"
+          label={{ ...label, position: marksCategory === horizontal ? 'insideBottomRight' : 'insideTopRight' }}
+        />
+      );
+    });
+
+  const marker = (color: string) => {
+    const size = config.pointSize ?? 4;
+    const style = config.pointStyle ?? 'circle';
+    if (style === 'none' || (style === 'circle' && points.length > 40)) return false;
+    return ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
+      if (cx == null || cy == null) return <g key={index} />;
+      const common = { key: index, fill: color, stroke: 'hsl(var(--card))', strokeWidth: 1.5 };
+      if (style === 'square') return <rect {...common} x={cx - size} y={cy - size} width={size * 2} height={size * 2} />;
+      const s = size * 1.35;
+      if (style === 'diamond') return <polygon {...common} points={`${cx},${cy - s} ${cx + s},${cy} ${cx},${cy + s} ${cx - s},${cy}`} />;
+      if (style === 'triangle') return <polygon {...common} points={`${cx},${cy - s} ${cx + s},${cy + size} ${cx - s},${cy + size}`} />;
+      return <circle {...common} cx={cx} cy={cy} r={size} />;
+    };
+  };
+
+  const frame = { width, height, data: points, margin: { top: showLabels || notes.length ? 22 : 8, right: 18, bottom: 0, left: 0 } };
+  const barGap = config.barGap ?? 2;
+  const barCategoryGap = `${config.barCategoryGap ?? 20}%`;
+
+  const renderChart = (): ReactElement | null => {
+    switch (type) {
+      case 'line':
+        return (
+          <LineChart {...frame}>
+            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {categoryAxis}{valueAxis}{tooltip}{zeroLine}{annotations(false)}
+            {visible.map(ds => {
+              const color = seriesColor(data, config, ds);
+              return (
+                <Line key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
+                  strokeWidth={strokeWidth} strokeOpacity={opacity} dot={marker(color) as never} activeDot={{ r: 5 }} {...animation}>
+                  {valueLabels(ds.id, labelPosition)}
+                </Line>
+              );
+            })}
+          </LineChart>
+        );
+
+      case 'area':
+        return (
+          <AreaChart {...frame}>
+            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {categoryAxis}{valueAxis}{tooltip}{zeroLine}
+            {visible.map(ds => {
+              const color = seriesColor(data, config, ds);
+              return (
+                <Area key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
+                  strokeWidth={strokeWidth} strokeOpacity={opacity} fill={color} fillOpacity={(config.fillOpacity ?? 30) / 100}
+                  stackId={stackId} {...animation}>
+                  {valueLabels(ds.id, 'top')}
+                </Area>
+              );
+            })}
+            {annotations(false)}
+          </AreaChart>
+        );
+
+      case 'bar':
+        return (
+          <BarChart {...frame} barGap={barGap} barCategoryGap={barCategoryGap}>
+            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {categoryAxis}{valueAxis}{tooltip}
+            {visible.map((ds, i) => (
+              <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={seriesColor(data, config, ds)} fillOpacity={opacity}
+                maxBarSize={96} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [radius, radius, 0, 0] : 0} {...animation}>
+                {valueLabels(ds.id, stackId ? 'center' : labelPosition)}
+              </Bar>
+            ))}
+            {zeroLine}{annotations(false)}
+          </BarChart>
+        );
+
+      case 'barHorizontal':
+        return (
+          <BarChart {...frame} layout="vertical" barGap={barGap} barCategoryGap={barCategoryGap}
+            margin={{ ...frame.margin, right: showLabels ? valueWidth + 8 : 20 }}>
+            {grid && <CartesianGrid horizontal={false} {...grid} />}
+            <XAxis {...valueAxisProps} hide={config.showYAxis === false} height={fontSize + 14 + (yTitle ? titleRoom : 0)}
+              label={yTitle ? horizontalTitle(yTitle) : undefined} />
+            <YAxis dataKey="name" type="category" tick={tick} tickLine={false} stroke="hsl(var(--axis))"
+              hide={config.showXAxis === false}
+              width={Math.min(width * 0.4, Math.min(32, points.reduce((m, p) => Math.max(m, String(p.name).length), 0)) * charWidth + 14) + (xTitle ? titleRoom : 0)}
+              interval={Math.max(0, Math.ceil((fontSize * 1.4 * points.length) / Math.max(1, height)) - 1)}
+              tickFormatter={(v: string) => truncate(String(v), Math.max(8, Math.min(32, Math.floor((width * 0.4) / charWidth))))}
+              label={xTitle ? verticalTitle(xTitle) : undefined} />
+            {tooltip}
+            {visible.map((ds, i) => (
+              <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={seriesColor(data, config, ds)} fillOpacity={opacity}
+                maxBarSize={48} stackId={stackId} radius={!stackId || i === visible.length - 1 ? [0, radius, radius, 0] : 0} {...animation}>
+                {valueLabels(ds.id, stackId ? 'center' : 'right')}
+              </Bar>
+            ))}
+            {annotations(true)}
+          </BarChart>
+        );
+
+      case 'composed':
+        return (
+          <ComposedChart {...frame} barGap={barGap} barCategoryGap={barCategoryGap}>
+            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {categoryAxis}{valueAxis}{tooltip}{zeroLine}
+            {visible.map((ds, i) => {
+              const color = seriesColor(data, config, ds);
+              return i % 2 === 0 ? (
+                <Bar key={ds.id} name={ds.name} dataKey={ds.id} fill={color} fillOpacity={opacity} maxBarSize={96}
+                  radius={[radius, radius, 0, 0]} {...animation}>
+                  {valueLabels(ds.id, 'top')}
+                </Bar>
+              ) : (
+                <Line key={ds.id} name={ds.name} dataKey={ds.id} type={config.smooth ? 'monotone' : 'linear'} stroke={color}
+                  strokeWidth={strokeWidth} dot={marker(color) as never} {...animation}>
+                  {valueLabels(ds.id, 'top')}
+                </Line>
+              );
+            })}
+            {annotations(false)}
+          </ComposedChart>
+        );
+
+      case 'scatter':
+      case 'bubble': {
+        // The leading series are the axes: x and y (and the bubble size after them).
+        const hasX = visible.length >= (type === 'bubble' ? 3 : 2);
+        const xSeries = hasX ? visible[0] : null;
+        const rest = hasX ? visible.slice(1) : visible;
+        const groups = type === 'bubble' ? rest.slice(0, 1) : rest;
+        const size = type === 'bubble' ? rest[1] ?? rest[0] : null;
+        const xName = xTitle || xSeries?.name || '';
+        const yName = yTitle || (groups.length === 1 ? groups[0].name : '');
+        return (
+          <ScatterChart width={width} height={height} margin={{ ...frame.margin, right: 24 }}>
+            {grid && <CartesianGrid {...grid} />}
+            <XAxis type="number" dataKey="x" tick={tick} tickLine={false} stroke="hsl(var(--axis))" tickFormatter={format}
+              domain={['auto', 'auto']} height={fontSize + 18 + (xName ? titleRoom : 0)} label={xName ? horizontalTitle(xName) : undefined} />
+            <YAxis {...valueAxisProps} dataKey="y" width={valueWidth + (yName ? titleRoom : 0)} label={yName ? verticalTitle(yName) : undefined} />
+            {size && <ZAxis type="number" dataKey="z" range={[40, 900]} />}
+            {!still && config.showTooltip && (
+              <Tooltip
+                isAnimationActive={false}
+                cursor={false}
+                content={
+                  <ChartTooltip
+                    format={format}
+                    rows={p => [
+                      ...(xSeries ? [{ name: xSeries.name, value: format(p.x as number) }] : []),
+                      { name: String(p.series), value: format(p.y as number), color: p.color as string },
+                      ...(size && size.name !== p.series ? [{ name: size.name, value: format(p.z as number) }] : []),
+                    ]}
+                  />
+                }
+              />
+            )}
+            {groups.map(ds => {
+              const color = seriesColor(data, config, ds);
+              const dots = indices
+                .map(i => ({ name: data.labels[i], x: xSeries ? xSeries.values[i] : i + 1, y: ds.values[i], z: size?.values[i], series: ds.name, color }))
+                .filter(p => p.x !== null && p.y !== null && p.z !== null);
+              return (
+                <Scatter key={ds.id} name={ds.name} data={dots} fill={color} fillOpacity={(size ? 0.65 : 0.85) * opacity} stroke="hsl(var(--card))" {...animation}>
+                  {showLabels && <LabelList dataKey="name" position="top" fontSize={fontSize - 1} fill="hsl(var(--foreground))" />}
+                </Scatter>
+              );
+            })}
+          </ScatterChart>
+        );
+      }
+
+      case 'pie':
+      case 'donut': {
+        const inside = config.pieLabelPosition !== 'outside' || compact;
+        const outer = Math.min(width, height) / 2 - (showLabels && !inside ? fontSize * 2.4 : 6);
+        const inner = type === 'donut' ? Math.max(config.pieInnerRadius || 0, 55) / 100 : (config.pieInnerRadius ?? 0) / 100;
+        const start = 90 - (config.pieStartAngle ?? 0);
+        return (
+          <PieChart width={width} height={height}>
+            <Pie data={parts} dataKey="value" nameKey="name" outerRadius={Math.max(10, outer)} innerRadius={Math.max(0, outer * inner)}
+              startAngle={start} endAngle={start - 360} stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} labelLine={false} {...animation}
+              label={showLabels && ((slice: { cx: number; cy: number; midAngle: number; innerRadius: number; outerRadius: number; value: number; fill: string; index: number }) => {
+                if (inside && slice.value / partsTotal < 0.05) return null;
+                const r = inside
+                  ? slice.innerRadius + (slice.outerRadius - slice.innerRadius) * (type === 'donut' ? 0.5 : 0.68)
+                  : slice.outerRadius + fontSize;
+                const rad = (-slice.midAngle * Math.PI) / 180;
+                const x = slice.cx + r * Math.cos(rad);
+                return (
+                  <text key={slice.index} x={x} y={slice.cy + r * Math.sin(rad)} fontSize={fontSize} fontWeight={600} dominantBaseline="central"
+                    textAnchor={inside ? 'middle' : x > slice.cx ? 'start' : 'end'} fill={inside ? textOn(slice.fill) : 'hsl(var(--foreground))'}>
+                    {config.dataLabelFormat === 'value' ? format(slice.value) : share(slice.value)}
+                  </text>
+                );
+              })}>
+              {parts.map((s, i) => <Cell key={i} fill={s.fill} />)}
+            </Pie>
+            {partTooltip}
+          </PieChart>
+        );
+      }
+
+      case 'radar':
+        return (
+          <RadarChart width={width} height={height} data={points} outerRadius="72%">
+            <PolarGrid stroke="hsl(var(--border))" />
+            <PolarAngleAxis dataKey="name" tick={tick} tickFormatter={(v: string) => truncate(String(v), 18)} />
+            <PolarRadiusAxis tick={{ ...tick, fontSize: fontSize - 1 }} axisLine={false} tickFormatter={format} angle={90 - 180 / Math.max(points.length, 1)} />
+            {tooltip}
+            {visible.map(ds => {
+              const color = seriesColor(data, config, ds);
+              return <Radar key={ds.id} name={ds.name} dataKey={ds.id} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={opacity * 0.2} {...animation} />;
+            })}
+          </RadarChart>
+        );
+
+      case 'radialBar':
+        return (
+          <RadialBarChart width={width} height={height} data={slices} innerRadius="25%" outerRadius="95%" startAngle={90} endAngle={-270}>
+            <PolarAngleAxis type="number" domain={[0, Math.max(extremes[1], 0) * 1.25 || 1]} tick={false} axisLine={false} />
+            <RadialBar dataKey="value" cornerRadius={radius} background={{ fill: 'hsl(var(--foreground) / 0.06)' }} {...animation}>
+              {showLabels && <LabelList dataKey="value" position="insideStart" fill="#fff" fontSize={fontSize - 1} formatter={(v: number) => format(v)} />}
+            </RadialBar>
+            {partTooltip}
+          </RadialBarChart>
+        );
+
+      case 'funnel': {
+        const steps = [...parts].sort((a, b) => b.value - a.value);
+        return (
+          <FunnelChart width={width} height={height} margin={{ top: 4, right: Math.min(width * 0.35, 200), bottom: 4, left: 8 }}>
+            {partTooltip}
+            <Funnel data={steps} dataKey="value" lastShapeType="rectangle" stroke="hsl(var(--card))" strokeWidth={2} fillOpacity={opacity} isAnimationActive={false}>
+              {steps.map((s, i) => <Cell key={i} fill={s.fill} />)}
+              <LabelList position="right" dataKey="name" stroke="none" fill="hsl(var(--foreground))" fontSize={fontSize}
+                content={({ x, y, width: w, height: h, index }: { x?: number | string; y?: number | string; width?: number | string; height?: number | string; index?: number }) => {
+                  const step = steps[index ?? 0];
+                  return (
+                    <text x={Number(x) + Number(w) + 10} y={Number(y) + Number(h) / 2} dominantBaseline="central" fontSize={fontSize} fill="hsl(var(--foreground))">
+                      {truncate(step.name, 24)}: {format(step.value)}
+                    </text>
+                  );
+                }} />
+            </Funnel>
+          </FunnelChart>
+        );
+      }
+
+      case 'treemap':
+        return (
+          <Treemap width={width} height={height} data={parts as never} dataKey="value" nameKey="name" isAnimationActive={false}
+            content={((node: { depth: number; x: number; y: number; width: number; height: number; name: string; value: number; fill: string }) => {
+              if (node.depth !== 1) return <g />;
+              const max = Math.floor((node.width - 16) / charWidth);
+              return (
+                <g>
+                  <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.fill} fillOpacity={opacity} stroke="hsl(var(--card))" strokeWidth={2} />
+                  {max >= 4 && node.height > fontSize * 2 && (
+                    <text x={node.x + 10} y={node.y + fontSize + 8} fontSize={fontSize} fontWeight={600} fill={textOn(node.fill)}>{truncate(node.name, max)}</text>
+                  )}
+                  {max >= 4 && node.height > fontSize * 4 && (
+                    <text x={node.x + 10} y={node.y + fontSize * 2.4 + 8} fontSize={fontSize} fill={textOn(node.fill)}>{truncate(format(node.value), max)}</text>
+                  )}
+                </g>
+              );
+            }) as never}>
+            {partTooltip as never}
+          </Treemap>
+        );
+
+      case 'waterfall': {
+        let running = 0;
+        const steps = slices.map(s => {
+          const before = running;
+          running += s.value ?? 0;
+          return { name: s.name, value: s.value, span: [before, running], fill: (s.value ?? 0) >= 0 ? palette[0] : colorAt(palette, 1) };
+        });
+        return (
+          <BarChart {...frame} data={steps} barCategoryGap={barCategoryGap}>
+            {grid && <CartesianGrid vertical={false} {...grid} />}
+            {categoryAxis}
+            <YAxis {...valueAxisProps} hide={config.showYAxis === false} width={format(running).length * charWidth + 20 + (yTitle ? titleRoom : 0)}
+              label={yTitle ? verticalTitle(yTitle) : undefined} />
+            {partTooltip}
+            <ReferenceLine y={0} stroke="hsl(var(--axis))" />
+            <Bar dataKey="span" radius={radius} maxBarSize={96} {...animation}>
+              {steps.map((s, i) => <Cell key={i} fill={s.fill} fillOpacity={opacity} />)}
+              {valueLabels('value', 'top')}
+            </Bar>
+          </BarChart>
+        );
+      }
+
+      default:
+        return null;
+    }
+  };
+
+  const position = compact && legendSide ? 'top' : config.legendPosition ?? 'top';
+  const sampled = data.labels.length > MAX_POINTS;
+
+  return (
+    <div
+      ref={ref}
+      className="flex h-full w-full flex-col gap-2 text-foreground"
+      style={{ backgroundColor: config.backgroundColor === 'transparent' ? undefined : config.backgroundColor }}
+    >
+      {(config.title || config.subtitle) && (
+        <div className="shrink-0">
+          {config.title && <h2 data-text className="font-semibold leading-tight" style={{ fontSize: fontSize + (compact ? 5 : 8) }}>{config.title}</h2>}
+          {config.subtitle && <p data-text className="mt-0.5 text-muted-foreground" style={{ fontSize: fontSize + 1 }}>{config.subtitle}</p>}
+        </div>
+      )}
+      {position === 'top' && legendElement}
+      <div className="flex min-h-0 flex-1">
+        {position === 'left' && !compact && legendElement}
+        <div
+          ref={plotRef}
+          className="relative min-w-0 flex-1 overflow-hidden"
+          role="img"
+          aria-label={t('chart.aria', { type: t(`chartTypes.${type}`), title: config.title || main.name, rows: data.labels.length })}
+        >
+          <div className="absolute inset-0">{width > 0 && height > 0 && renderChart()}</div>
+        </div>
+        {position === 'right' && !compact && legendElement}
+      </div>
+      {position === 'bottom' && legendElement}
+      {!still && single && parts.length < slices.length && type !== 'waterfall' && type !== 'radialBar' && (
+        <p className="shrink-0 text-xs text-muted-foreground">{t('chart.partsSkipped', { count: slices.length - parts.length })}</p>
+      )}
+      {config.source && <p data-text className="shrink-0 text-muted-foreground" style={{ fontSize: fontSize - 1 }}>{t('chart.source')}: {config.source}</p>}
+      {!still && sampled && (
+        <p className="shrink-0 text-xs text-muted-foreground">
+          {t('chart.sampled', { shown: SAMPLED_POINTS.toLocaleString(locale), total: data.labels.length.toLocaleString(locale) })}
+        </p>
+      )}
+    </div>
+  );
+});
 ChartRenderer.displayName = 'ChartRenderer';
 
-export default ChartRenderer;
+export default memo(ChartRenderer);

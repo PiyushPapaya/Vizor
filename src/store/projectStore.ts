@@ -59,8 +59,8 @@ const LOCALSTORAGE_KEY = 'dataviz_projects';
 
 // Helper to save to localStorage as backup
 const saveToLocalStorage = (projects: Project[]) => {
+  const compressed = compress(JSON.stringify(projects));
   try {
-    const compressed = compress(JSON.stringify(projects));
     localStorage.setItem(LOCALSTORAGE_KEY, compressed);
   } catch (error) {
     if (error instanceof DOMException) {

@@ -1,354 +1,97 @@
-import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { 
-  Zap, FolderOpen, Save, Download, Plus, Moon, Sun, 
-  Undo2, Redo2, Keyboard, Image, Sparkles, Database, HelpCircle, MoreVertical, BookmarkPlus
-} from 'lucide-react';
-import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LanguageSelector } from '@/components/LanguageSelector';
+import {
+  Accessibility, BookmarkPlus, CircleHelp, Download, FolderOpen, Globe, History, Keyboard, Languages, LayoutGrid, MessageSquare,
+  Moon, MoreVertical, Plus, Redo2, Share2, Sun, Undo2,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { LogoMark } from '@/components/Logo';
+import { useOtherLanguage } from '@/components/LanguageSelector';
 import { useTheme } from '@/hooks/useTheme';
 
+export type HeaderDialog = 'export' | 'projects' | 'gallery' | 'versions' | 'web' | 'shortcuts' | 'feedback' | 'accessibility';
+
 interface AppHeaderProps {
-  projectName: string;
-  onSave: () => void;
+  name: string;
+  hasChart: boolean;
+  saved: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  onRename: (name: string) => void;
+  onUndo: () => void;
+  onRedo: () => void;
   onNew: () => void;
-  onExport: () => void;
-  onExportSVG?: () => void;
-  onOpenProjects: () => void;
-  onUndo?: () => void;
-  onRedo?: () => void;
-  canUndo?: boolean;
-  canRedo?: boolean;
-  onShowShortcuts?: () => void;
-  onShowHelp?: () => void;
-  onOpenTemplates?: () => void;
-  onOpenDataConnector?: () => void;
-  onSaveAsTemplate?: () => void;
+  onShare: () => void;
+  onSaveStyle: () => void;
+  onOpen: (dialog: HeaderDialog) => void;
 }
 
-function AppHeader({ 
-  projectName, 
-  onSave, 
-  onNew, 
-  onExport,
-  onOpenProjects,
-  onUndo,
-  onRedo,
-  canUndo = false,
-  canRedo = false,
-  onShowShortcuts,
-  onShowHelp,
-  onOpenTemplates,
-  onOpenDataConnector,
-  onSaveAsTemplate,
-}: AppHeaderProps) {
+export default function AppHeader(props: AppHeaderProps) {
+  const { name, hasChart, saved, canUndo, canRedo, onRename, onUndo, onRedo, onNew, onShare, onSaveStyle, onOpen } = props;
   const { t } = useTranslation();
   const { resolved, toggleTheme } = useTheme();
-  const isDark = resolved === 'dark';
+  const other = useOtherLanguage();
 
   return (
-    <header className="h-12 sm:h-14 border-b border-border/30 bg-gradient-to-r from-card/98 via-card/95 to-card/98 backdrop-blur-2xl px-2.5 sm:px-3.5 md:px-5 flex items-center justify-between shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.03)] relative overflow-hidden">
-      {/* Subtle gradient overlay like landing nav */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/[0.02] via-transparent to-accent/[0.02] pointer-events-none" />
-      
-      <div className="relative flex items-center gap-1.5 sm:gap-2.5 md:gap-3.5 min-w-0 flex-1 mr-2">
-        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5 shrink-0">
-          <Link to="/" className="group touch-target-lg flex items-center">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary to-accent rounded-lg opacity-20 blur-sm group-hover:opacity-40 transition-opacity" />
-                  <img 
-                    src="/vizor-logo.jpeg" 
-                    alt="Vizor Logo" 
-                    className="relative h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 rounded-lg object-cover shadow-md hover:shadow-lg hover:scale-105 transition-all duration-300 cursor-pointer flex-shrink-0 border border-border/30"
-                  />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>Back to Home</TooltipContent>
-            </Tooltip>
-          </Link>
-          <Link to="/" className="hover:opacity-80 transition-opacity touch-target flex items-center">
-            <span className="font-bold text-sm sm:text-base md:text-lg bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent hidden xs:block">Vizor</span>
-          </Link>
+    <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-card px-2 sm:gap-2 sm:px-4">
+      <Link to="/" aria-label={t('header.home')} className="flex shrink-0 items-center gap-2 rounded-md p-1">
+        <LogoMark className="h-8 w-8" />
+        <span className="hidden font-display text-xl font-semibold lg:block">Vizor</span>
+      </Link>
+
+      {hasChart ? (
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <input aria-label={t('header.projectName')} value={name} onChange={e => onRename(e.target.value)}
+            className="h-9 w-full min-w-0 max-w-64 truncate rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-input" />
+          <span className="hidden whitespace-nowrap text-xs text-muted-foreground xl:block" role="status">{t(saved ? 'header.saved' : 'header.saving')}</span>
         </div>
-        <div className="h-3.5 w-px bg-border hidden sm:block" />
-        <span className="text-xs sm:text-sm text-muted-foreground truncate max-w-[80px] xs:max-w-[120px] sm:max-w-[150px] md:max-w-[200px]">
-          {projectName}
-        </span>
-      </div>
+      ) : <div className="flex-1" />}
 
-      {/* Desktop Actions - Original Layout (lg and above) */}
-      <div className="hidden lg:flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
-        {onUndo && (
-          <>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={onUndo} disabled={!canUndo} className="h-8 w-8">
-                  <Undo2 className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={onRedo} disabled={!canRedo} className="h-8 w-8">
-                  <Redo2 className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
-            </Tooltip>
-            <div className="h-3.5 w-px bg-border mx-0.5" />
-          </>
-        )}
+      <Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t('common.undo')} title={t('common.undo')} disabled={!canUndo} onClick={onUndo}><Undo2 /></Button>
+      <Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t('common.redo')} title={t('common.redo')} disabled={!canRedo} onClick={onRedo}><Redo2 /></Button>
+      {hasChart && <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={onNew}><Plus aria-hidden="true" />{t('header.new')}</Button>}
+      <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={() => onOpen('projects')}><FolderOpen aria-hidden="true" />{t('header.projects')}</Button>
+      {hasChart && (
+        <>
+          <Button variant="outline" size="sm" className="px-2.5" onClick={onShare} aria-label={t('header.share')}><Share2 aria-hidden="true" /><span className="hidden md:inline">{t('header.share')}</span></Button>
+          <Button size="sm" onClick={() => onOpen('export')}><Download aria-hidden="true" />{t('header.export')}</Button>
+        </>
+      )}
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={onNew} className="h-8 px-2 gap-1">
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline text-xs">New</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>New (Ctrl+N)</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={onOpenProjects} className="h-8 px-2 gap-1">
-              <FolderOpen className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline text-xs">Open</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Projects (Ctrl+O)</TooltipContent>
-        </Tooltip>
-
-        {onOpenTemplates && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm" onClick={onOpenTemplates} className="h-8 px-2 gap-1" data-tour="templates">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline text-xs">Templates</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Chart Templates</TooltipContent>
-          </Tooltip>
-        )}
-
-        {onSaveAsTemplate && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm" onClick={onSaveAsTemplate} className="h-8 px-2 gap-1">
-                <BookmarkPlus className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline text-xs">Save Template</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Save as Template</TooltipContent>
-          </Tooltip>
-        )}
-
-        {onOpenDataConnector && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="sm" onClick={onOpenDataConnector} className="h-8 px-2 gap-1">
-                <Database className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline text-xs">Data</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Data Connectors</TooltipContent>
-          </Tooltip>
-        )}
-
-        <div className="h-4 w-px bg-border mx-0.5" />
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={onSave} className="h-8 px-2 gap-1">
-              <Save className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline text-xs">Save</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Save (Ctrl+S)</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button 
-              size="sm" 
-              onClick={onExport} 
-              className="h-9 px-5 gap-1.5 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground shadow-lg shadow-primary/15 hover:shadow-xl hover:shadow-primary/25 transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] border-0 rounded-lg font-bold tracking-wide" 
-              data-tour="export-button"
-            >
-              <Image className="h-4 w-4" />
-              <span className="text-xs">Export</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Export PNG (Ctrl+E)</TooltipContent>
-        </Tooltip>
-
-        <div className="h-4 w-px bg-border mx-0.5" />
-
-        {onShowShortcuts && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onShowShortcuts} data-tour="keyboard-shortcuts">
-                <Keyboard className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Shortcuts</TooltipContent>
-          </Tooltip>
-        )}
-
-        {onShowHelp && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onShowHelp}>
-                <HelpCircle className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{t('shortcuts.help')}</TooltipContent>
-          </Tooltip>
-        )}
-
-        <LanguageSelector variant="compact" />
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleTheme}>
-              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('aria.themeToggle')}</TooltipContent>
-        </Tooltip>
-      </div>
-
-      {/* Mobile Actions - Optimized Layout (below lg) */}
-      <div className="flex lg:hidden items-center gap-1 sm:gap-2 flex-shrink-0">
-        {/* Critical Actions - Always Visible */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={onNew} className="h-11 w-11 sm:h-12 sm:w-12 p-0 touch-target-lg">
-              <Plus className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>New Project</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={onSave} className="h-11 w-11 sm:h-12 sm:w-12 p-0 touch-target-lg">
-              <Save className="h-5 w-5 sm:h-5.5 sm:w-5.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Save Project</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button 
-              size="sm" 
-              onClick={onExport} 
-              className="h-11 sm:h-12 px-4 sm:px-5 gap-2 touch-target-lg bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 border-0"
-            >
-              <Image className="h-5 w-5" />
-              <span className="hidden sm:inline text-sm font-semibold">Export</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Export Chart</TooltipContent>
-        </Tooltip>
-
-        <div className="h-5 w-px bg-border hidden md:block" />
-
-        {/* Theme Toggle */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-11 w-11 sm:h-12 sm:w-12 touch-target-lg hidden sm:flex" onClick={toggleTheme}>
-              {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Toggle Theme</TooltipContent>
-        </Tooltip>
-
-        {/* Overflow Menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-11 w-11 sm:h-12 sm:w-12 touch-target-lg">
-              <MoreVertical className="h-5 w-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem onClick={onOpenProjects} className="h-11 gap-3 text-sm">
-              <FolderOpen className="h-4 w-4" />
-              <span>Open Projects</span>
-            </DropdownMenuItem>
-            
-            {onOpenTemplates && (
-              <DropdownMenuItem onClick={onOpenTemplates} className="h-11 gap-3 text-sm">
-                <Sparkles className="h-4 w-4" />
-                <span>Templates</span>
-              </DropdownMenuItem>
-            )}
-            
-            {onOpenDataConnector && (
-              <DropdownMenuItem onClick={onOpenDataConnector} className="h-11 gap-3 text-sm">
-                <Database className="h-4 w-4" />
-                <span>Data Connectors</span>
-              </DropdownMenuItem>
-            )}
-
-            <DropdownMenuSeparator />
-
-            {onUndo && (
-              <>
-                <DropdownMenuItem onClick={onUndo} disabled={!canUndo} className="h-11 gap-3 text-sm">
-                  <Undo2 className="h-4 w-4" />
-                  <span>Undo</span>
-                  <span className="ml-auto text-xs text-muted-foreground">Ctrl+Z</span>
-                </DropdownMenuItem>
-                
-                <DropdownMenuItem onClick={onRedo} disabled={!canRedo} className="h-11 gap-3 text-sm">
-                  <Redo2 className="h-4 w-4" />
-                  <span>Redo</span>
-                  <span className="ml-auto text-xs text-muted-foreground">Ctrl+Y</span>
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-              </>
-            )}
-
-            {onShowShortcuts && (
-              <DropdownMenuItem onClick={onShowShortcuts} className="h-11 gap-3 text-sm">
-                <Keyboard className="h-4 w-4" />
-                <span>Keyboard Shortcuts</span>
-              </DropdownMenuItem>
-            )}
-
-            {onShowHelp && (
-              <DropdownMenuItem onClick={onShowHelp} className="h-11 gap-3 text-sm">
-                <HelpCircle className="h-4 w-4" />
-                <span>Help & Support</span>
-              </DropdownMenuItem>
-            )}
-
-            <DropdownMenuSeparator className="sm:hidden" />
-            
-            <DropdownMenuItem onClick={toggleTheme} className="h-11 gap-3 text-sm sm:hidden">
-              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label={t('header.more')}><MoreVertical /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60 [&_[role=menuitem]]:min-h-9 [&_[role=menuitem]]:gap-2.5 [&_svg]:size-4">
+          <div className="md:hidden">
+            {hasChart && <DropdownMenuItem onSelect={onNew}><Plus />{t('header.new')}</DropdownMenuItem>}
+            <DropdownMenuItem onSelect={() => onOpen('projects')}><FolderOpen />{t('header.projects')}</DropdownMenuItem>
+          </div>
+          <div className="sm:hidden">
+            <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />{t('common.undo')}</DropdownMenuItem>
+            <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />{t('common.redo')}</DropdownMenuItem>
+          </div>
+          <DropdownMenuItem onSelect={() => onOpen('gallery')}><LayoutGrid />{t('gallery.title')}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onOpen('web')}><Globe />{t('web.title')}</DropdownMenuItem>
+          {hasChart && (
+            <>
+              <DropdownMenuItem onSelect={onSaveStyle}><BookmarkPlus />{t('header.saveStyle')}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onOpen('versions')}><History />{t('versions.title')}</DropdownMenuItem>
+            </>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={toggleTheme}>{resolved === 'dark' ? <Sun /> : <Moon />}{t(resolved === 'dark' ? 'header.light' : 'header.dark')}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={other.select} lang={other.code}><Languages />{other.nativeName}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onOpen('accessibility')}><Accessibility />{t('accessibility.title')}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onOpen('shortcuts')}><Keyboard />{t('shortcuts.title')}</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild><Link to="/docs"><CircleHelp />{t('header.help')}</Link></DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onOpen('feedback')}><MessageSquare />{t('feedback.title')}</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }
-
-export default memo(AppHeader);

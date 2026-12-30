@@ -1,991 +1,579 @@
 {
-  "app": {
-    "name": "Vizor",
-    "tagline": "Verwandeln Sie Ihre Daten in schöne Visualisierungen",
-    "description": "Erstellen Sie in Sekundenschnelle beeindruckende Diagramme und Grafiken mit unserem kostenlosen Online-Diagramm-Generator"
-  },
   "common": {
-    "search": "Suchen...",
-    "cancel": "Abbrechen",
-    "save": "Speichern",
-    "delete": "Löschen",
-    "edit": "Bearbeiten",
     "close": "Schließen",
-    "loading": "Wird geladen...",
-    "error": "Fehler",
-    "success": "Erfolg",
-    "tryDifferentSearch": "Versuchen Sie eine andere Suche oder Kategorie",
-    "noResults": "Keine Ergebnisse gefunden",
-    "yes": "Ja",
-    "no": "Nein",
-    "ok": "OK",
-    "back": "Zurück",
-    "next": "Weiter",
-    "previous": "Zurück",
-    "done": "Fertig",
-    "continue": "Fortfahren"
+    "cancel": "Abbrechen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen"
   },
-  "nav": {
-    "home": "Startseite",
-    "features": "Funktionen",
-    "templates": "Vorlagen",
-    "pricing": "Preise",
-    "docs": "Dokumentation",
-    "blog": "Blog",
-    "getStarted": "Jetzt starten",
-    "signIn": "Anmelden",
-    "signUp": "Registrieren",
-    "signOut": "Abmelden",
-    "dashboard": "Dashboard",
-    "settings": "Einstellungen",
-    "profile": "Profil",
-    "perfectFor": "Perfekt für",
-    "whyVizor": "Warum Vizor",
-    "faq": "FAQ",
-    "demo": "Demo",
-    "download": "Herunterladen"
+  "header": {
+    "home": "Vizor Startseite",
+    "projectName": "Name des Projekts",
+    "untitled": "Ohne Titel",
+    "saved": "Im Browser gespeichert",
+    "saving": "Wird gespeichert …",
+    "save": "Jetzt speichern",
+    "new": "Neu",
+    "newDone": "Neues Projekt begonnen",
+    "projects": "Projekte",
+    "share": "Teilen",
+    "export": "Exportieren",
+    "more": "Weitere Funktionen",
+    "saveStyle": "Gestaltung merken",
+    "light": "Helle Ansicht",
+    "dark": "Dunkle Ansicht",
+    "help": "Anleitung"
   },
-  "hero": {
-    "title": "Erstellen Sie schöne Diagramme",
-    "titleHighlight": "in Sekunden",
-    "mainTitle": "Erstellen Sie präsentationsreife Diagramme in Sekunden",
-    "withoutExcel": "ohne Excel",
-    "subtitle": "Verwandeln Sie Ihre Daten in beeindruckende Visualisierungen. Keine Anmeldung erforderlich. 100% kostenlos.",
-    "mainSubtitle": "Laden Sie Ihre Daten hoch, wählen Sie ein Diagramm, exportieren Sie sofort.",
-    "freeForever": "Keine Kreditkarte. Für immer kostenlos.",
-    "cta": "Jetzt erstellen",
-    "ctaPrimary": "Diagramm jetzt erstellen",
-    "ctaSecondary": "Beispiele ansehen",
-    "watchDemo": "45s Demo ansehen",
-    "trustedBy": "Vertraut von {{count}}+ Nutzern weltweit",
-    "trustedMessage": "Vertraut von Studenten, Kreativen und Profis weltweit",
-    "badges": {
-      "noSignup": "Keine Anmeldung",
-      "free": "100% kostenlos",
-      "private": "Private Daten"
-    },
-    "previewLabel": "Beginnen Sie mit der Visualisierung in unter 10 Sekunden"
+  "panels": {
+    "label": "Einstellungen",
+    "type": "Diagramm",
+    "style": "Gestaltung",
+    "data": "Daten"
   },
-  "features": {
-    "title": "Leistungsstarke Funktionen",
-    "mainTitle": "Alles, was Sie für großartige Diagramme benötigen",
-    "subtitle": "Alles, was Sie für professionelle Datenvisualisierungen benötigen",
-    "mainSubtitle": "Ohne ein anderes Tool zu erlernen",
-    "import": {
-      "title": "Einfacher Datenimport",
-      "description": "Laden Sie CSV-, Excel-Dateien hoch oder fügen Sie Ihre Daten direkt ein. Unterstützung für Google Sheets und URLs."
-    },
-    "charts": {
-      "title": "15+ Diagrammtypen",
-      "description": "Linien-, Balken-, Kreis-, Flächen-, Streu-, Radardiagramme und mehr. Wählen Sie die perfekte Visualisierung für Ihre Daten."
-    },
-    "customize": {
-      "title": "Volle Anpassung",
-      "description": "Farben, Schriftarten, Beschriftungen, Legenden und Animationen. Machen Sie jedes Diagramm einzigartig."
-    },
-    "export": {
-      "title": "Überall exportieren",
-      "description": "Als PNG, SVG oder PDF herunterladen. In Websites einbetten oder mit einem Link teilen."
-    },
-    "realtime": {
-      "title": "Echtzeit-Vorschau",
-      "description": "Sehen Sie Änderungen sofort beim Bearbeiten. Kein Warten, kein Aktualisieren."
-    },
-    "templates": {
-      "title": "Fertige Vorlagen",
-      "description": "Starten Sie mit professionellen Vorlagen und passen Sie sie an Ihre Bedürfnisse an."
-    },
-    "hero": {
-      "dropData": {
-        "title": "Daten ablegen",
-        "description": "CSV, Excel oder JSON. Funktioniert sofort."
-      },
-      "seeLive": {
-        "title": "Live ansehen",
-        "description": "Änderungen werden beim Bearbeiten angezeigt."
-      },
-      "exportGo": {
-        "title": "Exportieren und loslegen",
-        "description": "PNG oder PDF. Bereit für Ihre Folien."
-      }
-    },
-    "groups": {
-      "chartTypes": {
-        "title": "Diagrammtypen",
-        "features": [
-          "14 Diagrammtypen",
-          "Linien-, Balken-, Kreisdiagramme, Streudiagramme",
-          "Blasen-, Radar-, Trichterdiagramme"
-        ]
-      },
-      "customization": {
-        "title": "Anpassung",
-        "features": [
-          "Sieht standardmäßig gut aus",
-          "Farben und Schriftarten ändern",
-          "Beschriftungen und Notizen hinzufügen"
-        ]
-      },
-      "dataHandling": {
-        "title": "Datenverarbeitung",
-        "features": [
-          "Verarbeitet große Datensätze",
-          "Aktualisiert sich beim Bearbeiten",
-          "Mehrere Datenreihen"
-        ]
-      },
-      "exportOptions": {
-        "title": "Exportoptionen",
-        "features": [
-          "Als PNG oder PDF herunterladen",
-          "In Zwischenablage kopieren",
-          "Projekte teilen"
-        ]
-      }
-    }
+  "view": {
+    "label": "Ansicht",
+    "chart": "Diagramm",
+    "table": "Tabelle",
+    "oneSeries": "Gezeigte Datenreihe"
+  },
+  "stats": {
+    "sum": "Summe",
+    "average": "Mittelwert",
+    "min": "Kleinster Wert",
+    "max": "Größter Wert"
   },
   "chartTypes": {
-    "line": "Liniendiagramm",
-    "bar": "Balkendiagramm",
-    "barHorizontal": "Horizontales Balkendiagramm",
-    "area": "Flächendiagramm",
-    "pie": "Kreisdiagramm",
-    "donut": "Ringdiagramm",
-    "scatter": "Streudiagramm",
-    "bubble": "Blasendiagramm",
-    "radar": "Radardiagramm",
-    "radialBar": "Radiales Balkendiagramm",
-    "composed": "Kombiniertes Diagramm",
-    "funnel": "Trichterdiagramm",
-    "treemap": "Treemap",
-    "waterfall": "Wasserfalldiagramm"
+    "line": "Linien",
+    "bar": "Säulen",
+    "barHorizontal": "Balken",
+    "area": "Fläche",
+    "pie": "Kreis",
+    "donut": "Ring",
+    "scatter": "Streuung",
+    "bubble": "Blasen",
+    "radar": "Netz",
+    "radialBar": "Radialbalken",
+    "composed": "Säulen und Linie",
+    "funnel": "Trichter",
+    "treemap": "Kacheln",
+    "waterfall": "Wasserfall"
   },
-  "editor": {
-    "title": "Diagramm-Editor",
-    "data": "Daten",
-    "chart": "Diagramm",
-    "style": "Stil",
-    "export": "Exportieren",
-    "preview": "Vorschau",
-    "undo": "Rückgängig",
-    "redo": "Wiederholen",
-    "reset": "Zurücksetzen",
-    "save": "Speichern",
-    "saveAs": "Speichern unter",
-    "load": "Laden",
-    "new": "Neues Diagramm"
+  "typeGroups": {
+    "compare": "Werte vergleichen",
+    "trend": "Verlauf zeigen",
+    "parts": "Anteile und Stufen",
+    "relation": "Zusammenhang prüfen"
+  },
+  "chart": {
+    "noData": "Hier erscheint das Diagramm, sobald die Tabelle Werte enthält.",
+    "allHidden": "Alle Datenreihen sind ausgeblendet. Unter „Daten“ lässt sich eine wieder einblenden.",
+    "increase": "Zunahme",
+    "decrease": "Abnahme",
+    "share": "Anteil",
+    "source": "Quelle",
+    "aria": "{{type}}: {{title}}. {{rows}} Zeilen. Alle Werte stehen in der Ansicht „Tabelle“.",
+    "partsSkipped_one": "Ein Wert fehlt, ist null oder negativ und kann hier nicht als Anteil gezeigt werden.",
+    "partsSkipped_other": "{{count}} Werte fehlen, sind null oder negativ und können hier nicht als Anteil gezeigt werden.",
+    "sampled": "Lange Tabelle: Das Diagramm zeigt {{shown}} gleichmäßig verteilte von {{total}} Zeilen."
+  },
+  "start": {
+    "title": "Tabelle einfügen",
+    "intro": "Zellen in Excel, Google Sheets oder LibreOffice markieren, kopieren und hier einfügen. Vizor schlägt ein passendes Diagramm vor.",
+    "pasteLabel": "Tabelle zum Einfügen",
+    "placeholder": "Hier einfügen oder eine Datei hierher ziehen",
+    "drop": "Datei loslassen",
+    "create": "Diagramm erstellen",
+    "file": "Datei öffnen",
+    "web": "Aus dem Web laden",
+    "type": "Selbst eintippen",
+    "privacy": "Eingefügte Tabellen und Dateien werden nur in diesem Browser gelesen, nicht hochgeladen.",
+    "recent": "Zuletzt bearbeitet",
+    "examples": "Mit Beispielzahlen ausprobieren"
+  },
+  "import": {
+    "title": "Daten prüfen",
+    "summary_one": "{{rows}} Zeilen, eine Datenreihe erkannt",
+    "summary_other": "{{rows}} Zeilen, {{count}} Datenreihen erkannt",
+    "adjust": "So lässt sich die Tabelle noch nicht lesen. Meist hilft eine andere Einstellung.",
+    "pasted": "Eingefügte Tabelle",
+    "column": "Spalte {{n}}",
+    "sheet": "Tabellenblatt",
+    "delimiter": "Trennzeichen",
+    "semicolon": "Semikolon",
+    "comma": "Komma",
+    "tab": "Tabulator",
+    "pipe": "Senkrechter Strich",
+    "numbers": "Schreibweise der Zahlen",
+    "labels": "Beschriftung aus",
+    "numberRows": "Zeilen nummerieren",
+    "header": "Erste Zeile ist Überschrift",
+    "preview": "Vorschau der gelesenen Daten",
+    "row": "Zeile",
+    "gap": "Lücke",
+    "more": "und {{count}} weitere",
+    "unreadable_one": "Eine Zelle enthält keine lesbare Zahl und bleibt leer: {{examples}}",
+    "unreadable_other": "{{count}} Zellen enthalten keine lesbare Zahl und bleiben leer, zum Beispiel {{examples}}",
+    "missing_one": "Eine leere Zelle wird als Lücke gezeigt, nicht als 0.",
+    "missing_other": "{{count}} leere Zellen werden als Lücke gezeigt, nicht als 0.",
+    "ambiguous": "Zahlen wie 1.234 lassen sich als Tausender oder als Kommazahl lesen. Bitte die Schreibweise prüfen.",
+    "textColumns_one": "Diese Spalte enthält Text und wird weggelassen: {{names}}",
+    "textColumns_other": "Diese Spalten enthalten Text und werden weggelassen: {{names}}",
+    "skippedRows_one": "Eine Zeile über der Tabelle wurde übersprungen.",
+    "skippedRows_other": "{{count}} Zeilen über der Tabelle wurden übersprungen.",
+    "create": "Diagramm erstellen",
+    "asNew": "Als neues Diagramm",
+    "update": "Nur Zahlen ersetzen",
+    "updated": "Zahlen ersetzt, Gestaltung behalten",
+    "errors": {
+      "empty": "Hier steht noch keine Tabelle. Nötig sind mindestens eine Beschriftung und eine Zahl.",
+      "noNumbers": "In dieser Tabelle wurde keine Spalte mit Zahlen gefunden.",
+      "badJson": "Diese JSON-Datei ist unvollständig oder fehlerhaft.",
+      "unsupported": "Diese Datei lässt sich nicht lesen. Möglich sind CSV, TSV, TXT, XLSX, XLS, ODS und JSON.",
+      "tooLarge": "Diese Tabelle ist zu groß. Möglich sind Dateien bis 10 MB und eine Million Zellen."
+    }
+  },
+  "table": {
+    "title": "Tabelle bearbeiten",
+    "label": "Beschriftung",
+    "labelOf": "Beschriftung in Zeile {{n}}",
+    "seriesName": "Name der Datenreihe {{n}}",
+    "newSeries": "Datenreihe {{n}}",
+    "sampleRow": "Zeile {{n}}",
+    "addRow": "Zeile",
+    "addSeries": "Datenreihe",
+    "removeRow": "Zeile {{name}} entfernen",
+    "removeSeries": "Datenreihe {{name}} entfernen",
+    "actions": "Entfernen",
+    "notANumber": "„{{text}}“ ist keine Zahl. Der alte Wert bleibt stehen."
   },
   "data": {
-    "title": "Daten",
-    "import": "Daten importieren",
-    "upload": "Hochladen",
-    "uploadFile": "Datei hochladen",
-    "dragDrop": "Datei hier ablegen",
-    "or": "oder",
-    "browse": "Dateien durchsuchen",
-    "supportedFormats": "Unterstützte Formate: CSV, Excel, JSON",
-    "url": "Von URL",
-    "urlPlaceholder": "Daten-URL eingeben...",
-    "fetch": "Daten abrufen",
-    "paste": "Daten einfügen",
-    "pastePlaceholder": "CSV-Daten hier einfügen...",
-    "create": "Erstellen",
-    "createNew": "Neuen Datensatz erstellen",
-    "rows": "Zeilen",
-    "columns": "Spalten",
-    "createBlank": "Leer erstellen",
-    "useTemplate": "Vorlage verwenden",
-    "edit": "Daten bearbeiten",
-    "editMode": "Bearbeitungsmodus",
-    "preview": "Vorschau",
-    "table": "Tabellenansicht",
-    "raw": "Rohdaten",
-    "addRow": "Zeile hinzufügen",
-    "addColumn": "Spalte hinzufügen",
-    "deleteRow": "Zeile löschen",
-    "deleteColumn": "Spalte löschen",
-    "clearAll": "Alles löschen",
-    "datasets": "Datensätze",
-    "addDataset": "Datensatz hinzufügen",
-    "datasetName": "Datensatzname",
-    "visible": "Sichtbar",
-    "hidden": "Ausgeblendet",
-    "labels": "Beschriftungen",
-    "values": "Werte"
+    "series": "Datenreihen",
+    "colorOf": "Farbe von {{name}}",
+    "hide": "{{name}} ausblenden",
+    "show": "{{name}} einblenden",
+    "resetColors": "Eigene Farben zurücksetzen",
+    "replace": "Neue Datei laden",
+    "sort": "Sortieren",
+    "sortBy": "Nach",
+    "ascending": "Aufsteigend sortieren",
+    "descending": "Absteigend sortieren",
+    "tidy": "Aufräumen",
+    "gaps_one": "Ein Wert fehlt.",
+    "gaps_other": "{{count}} Werte fehlen.",
+    "noGaps": "Es fehlen keine Werte.",
+    "removeEmpty_one": "Eine leere Zeile entfernen",
+    "removeEmpty_other": "{{count}} leere Zeilen entfernen",
+    "fillZero": "Lücken mit 0 füllen",
+    "fillAverage": "Lücken mit dem Mittelwert füllen",
+    "filled_one": "Ein Wert ergänzt",
+    "filled_other": "{{count}} Werte ergänzt",
+    "merge": "Gleiche Beschriftungen zusammenzählen",
+    "round": "Auf ganze Zahlen runden",
+    "transpose": "Zeilen und Spalten tauschen",
+    "done": "Tabelle geändert",
+    "filter": "Zeilen auswählen",
+    "filterHint": "Wirkt nur auf das Diagramm. Die Tabelle bleibt vollständig.",
+    "from": "Von",
+    "to": "Bis",
+    "searchRows": "Zeilen durchsuchen",
+    "all": "Alle zeigen",
+    "none": "Alle ausblenden",
+    "filtered": "{{shown}} von {{total}} Zeilen",
+    "clearFilter": "Alle zeigen",
+    "editTable": "Werte in der Tabelle bearbeiten"
   },
-  "config": {
-    "title": "Diagramm-Konfiguration",
-    "search": "Einstellungen suchen...",
-    "basic": "Basis",
-    "advanced": "Erweitert",
-    "colors": "Farben",
-    "presets": "Schnellvorlagen",
-    "preset": {
-      "default": "Standard",
-      "minimal": "Minimal",
-      "detailed": "Detailliert",
-      "presentation": "Präsentation",
-      "professional": "Professionell",
-      "vibrant": "Lebendig"
-    },
-    "presetApplied": "{{name}} Voreinstellung angewendet",
-    "resetToDefaults": "Auf Standardwerte zurücksetzen",
-    "resetAllSettings": "Alle Einstellungen zurücksetzen",
-    "customize": "Anpassen",
-    "preview": "Vorschau",
-    "colorAdded": "Farbe hinzugefügt",
-    "needMinColors": "Mindestens 3 Farben erforderlich",
-    "labels": "Beschriftungen",
-    "sharedTooltip": "Gemeinsamer Tooltip",
-    "chartType": "Diagrammtyp",
-    "chartTitle": "Diagrammtitel",
-    "titlePlaceholder": "Titel eingeben...",
+  "style": {
+    "texts": "Texte",
+    "title": "Titel",
+    "titleHint": "Die wichtigste Aussage",
     "subtitle": "Untertitel",
-    "subtitlePlaceholder": "Untertitel eingeben...",
-    "display": "Anzeigeoptionen",
-    "showLegend": "Legende anzeigen",
-    "showGrid": "Gitter anzeigen",
-    "showTooltip": "Tooltips anzeigen",
-    "showDataLabels": "Werte anzeigen",
-    "legendPosition": "Legendenposition",
-    "position": {
+    "subtitleHint": "Einheit oder Zeitraum",
+    "sourceHint": "Woher stammen die Zahlen?",
+    "xTitle": "Beschriftungsachse",
+    "yTitle": "Werteachse",
+    "colors": "Farben",
+    "scheme": "Farbpalette",
+    "schemes": {
+      "default": "Vizor",
+      "vibrant": "Kräftig",
+      "pastel": "Pastell",
+      "monochrome": "Einfarbig",
+      "ocean": "Meer",
+      "sunset": "Abendrot",
+      "neon": "Neon",
+      "earth": "Erde",
+      "candy": "Bonbon"
+    },
+    "ownColors": "Eigene Farben",
+    "ownColorsHint": "In der Reihenfolge der Zeilen",
+    "colorN": "Farbe {{n}}",
+    "background": "Hintergrund",
+    "noBackground": "Ohne Hintergrund",
+    "numbers": "Zahlen",
+    "format": "Darstellung",
+    "formats": {
+      "number": "Zahl",
+      "currency": "Währung",
+      "percent": "Prozent",
+      "compact": "Gekürzt"
+    },
+    "decimals": "Nachkommastellen",
+    "auto": "Automatisch",
+    "currency": "Währungszeichen",
+    "dataLabels": "Werte im Diagramm anzeigen",
+    "labelShows": "Anzeigen als",
+    "labelContent": {
+      "percent": "Prozent",
+      "value": "Wert"
+    },
+    "labelPlace": "Position",
+    "labelPlaces": {
+      "inside": "Innen",
+      "outside": "Außen"
+    },
+    "axes": "Achsen und Raster",
+    "showX": "Beschriftungsachse",
+    "showY": "Werteachse",
+    "grid": "Rasterlinien",
+    "min": "Kleinster Achsenwert",
+    "max": "Größter Achsenwert",
+    "gridStyle": "Rasterlinie",
+    "gridTypes": {
+      "solid": "Durchgezogen",
+      "dashed": "Gestrichelt",
+      "dotted": "Gepunktet"
+    },
+    "rotation": "Beschriftung drehen",
+    "look": "Aussehen",
+    "legend": "Legende",
+    "legendPlace": "Position der Legende",
+    "places": {
       "top": "Oben",
       "bottom": "Unten",
       "left": "Links",
       "right": "Rechts"
     },
-    "behavior": "Verhalten",
-    "animated": "Animationen",
-    "smooth": "Glatte Kurven",
-    "stacked": "Gestapelt",
-    "style": "Stil",
-    "strokeWidth": "Linienbreite",
-    "barRadius": "Balkenradius",
-    "opacity": "Deckkraft",
+    "stacked": "Übereinander stapeln",
+    "smooth": "Linien glätten",
     "fontSize": "Schriftgröße",
-    "axis": "Achseneinstellungen",
-    "showXAxis": "X-Achse anzeigen",
-    "showYAxis": "Y-Achse anzeigen",
-    "xAxisRotation": "X-Beschriftung Drehung",
-    "yAxisMin": "Y-Minimum",
-    "yAxisMax": "Y-Maximum",
-    "yAxisTicks": "Y-Teilstriche",
-    "axisFormat": "Zahlenformat",
-    "format": {
-      "number": "Zahl",
-      "currency": "Währung",
-      "percent": "Prozent",
-      "compact": "Kompakt"
-    },
-    "currency": "Währungssymbol",
-    "decimals": "Dezimalstellen",
-    "grid": "Gitteroptionen",
-    "gridType": "Gitterstil",
-    "gridStyle": {
-      "solid": "Durchgezogen",
-      "dashed": "Gestrichelt",
-      "dotted": "Gepunktet",
-      "none": "Keins"
-    },
-    "gridOpacity": "Gitter-Deckkraft",
-    "gridSize": "Gitterbreite",
-    "chartSpecific": "Diagrammspezifisch",
-    "pie": {
-      "title": "Kreisdiagramm-Optionen",
-      "startAngle": "Startwinkel",
-      "innerRadius": "Innenradius",
-      "labelPosition": "Beschriftungsposition",
-      "outside": "Außen",
-      "inside": "Innen",
+    "lineWidth": "Linienstärke",
+    "points": "Datenpunkte",
+    "pointStyles": {
+      "circle": "Kreise",
+      "square": "Quadrate",
+      "diamond": "Rauten",
+      "triangle": "Dreiecke",
       "none": "Keine"
     },
-    "bar": {
-      "title": "Balken-Optionen",
-      "gap": "Balkenabstand",
-      "categoryGap": "Kategorieabstand"
+    "fill": "Deckkraft der Fläche",
+    "corner": "Abgerundete Ecken",
+    "gap": "Abstand",
+    "hole": "Größe der Öffnung",
+    "startAngle": "Startwinkel",
+    "reset": "Aussehen zurücksetzen",
+    "marks": "Markierungen",
+    "marksHint": "Zielwerte, Ereignisse oder Bereiche hervorheben.",
+    "markText": "Text",
+    "markColor": "Farbe der Markierung",
+    "removeMark": "Markierung {{name}} entfernen",
+    "atValue": "Bei Wert",
+    "atRow": "Bei Zeile",
+    "markDefault": {
+      "value": "Ziel",
+      "row": "Ereignis",
+      "range": "Bereich"
     },
-    "line": {
-      "title": "Linien-Optionen",
-      "pointSize": "Punktgröße",
-      "fillOpacity": "Fülldeckkraft",
-      "pointStyle": "Punktstil",
-      "pointStyles": {
-        "circle": "Kreis",
-        "rect": "Rechteck",
-        "triangle": "Dreieck",
-        "star": "Stern",
-        "cross": "Kreuz",
-        "line": "Linie"
-      }
-    },
-    "tooltip": {
-      "title": "Tooltip-Optionen",
-      "style": "Tooltip-Stil",
-      "default": "Standard",
-      "minimal": "Minimal",
-      "shared": "Gemeinsamer Tooltip",
-      "showLegend": "Legende mit Farben und Labels anzeigen",
-      "showGrid": "Hintergrundraster zur besseren Lesbarkeit anzeigen",
-      "showTooltip": "Details beim Hover anzeigen",
-      "showDataLabels": "Datenwerte direkt im Diagramm anzeigen",
-      "animated": "Animationen beim Laden aktivieren",
-      "smooth": "Glatte Linienkurven für bessere Visualisierung",
-      "stacked": "Datenreihen stapeln statt nebeneinander",
-      "sharedTooltip": "Alle Werte im Tooltip anzeigen"
-    },
-    "colorScheme": "Farbschema",
-    "schemes": {
-      "default": "Standard",
-      "ocean": "Ozean",
-      "forest": "Wald",
-      "sunset": "Sonnenuntergang",
-      "monochrome": "Monochrom",
-      "pastel": "Pastell",
-      "neon": "Neon",
-      "earth": "Erde",
-      "berry": "Beere",
-      "custom": "Benutzerdefiniert"
-    },
-    "customColors": "Benutzerdefinierte Farben",
-    "addColor": "Farbe hinzufügen",
-    "removeColor": "Farbe entfernen"
-  },
-  "templates": {
-    "title": "Vorlagen",
-    "subtitle": "Mit einer professionellen Vorlage starten",
-    "gallery": "Galerie",
-    "myTemplates": "Meine Vorlagen",
-    "useTemplate": "Vorlage verwenden",
-    "saveAsTemplate": "Als Vorlage speichern",
-    "deleteTemplate": "Vorlage löschen",
-    "noTemplates": "Noch keine gespeicherten Vorlagen",
-    "saveCurrentChart": "Speichern Sie Ihr aktuelles Diagramm als Vorlage zur späteren Wiederverwendung",
-    "categories": {
-      "all": "Alle",
-      "business": "Geschäft",
-      "finance": "Finanzen",
-      "marketing": "Marketing",
-      "sales": "Vertrieb",
-      "analytics": "Analytik",
-      "comparison": "Vergleich"
+    "addMark": {
+      "value": "Linie bei einem Wert",
+      "row": "Linie bei einer Zeile",
+      "range": "Wertebereich"
     }
   },
   "export": {
-    "title": "Exportieren",
-    "download": "Herunterladen",
-    "format": "Format",
-    "png": "PNG-Bild",
-    "svg": "SVG-Vektor",
-    "pdf": "PDF-Dokument",
-    "json": "JSON-Daten",
-    "csv": "CSV-Daten",
-    "quality": "Qualität",
-    "high": "Hoch (2x)",
-    "standard": "Standard (1x)",
-    "filename": "Dateiname",
-    "filenamePlaceholder": "Dateinamen eingeben...",
-    "share": "Teilen",
-    "copyLink": "Link kopieren",
-    "embed": "Einbettungscode",
-    "copyEmbed": "Einbettungscode kopieren",
-    "linkCopied": "Link in Zwischenablage kopiert!",
-    "embedCopied": "Einbettungscode kopiert!"
-  },
-  "stats": {
-    "title": "Statistiken",
-    "total": "Gesamt",
-    "average": "Durchschnitt",
-    "max": "Maximum",
-    "min": "Minimum",
-    "trend": "Trend",
-    "dataHealth": "Datenqualität",
-    "healthy": "gesund",
-    "rows": "Zeilen",
-    "datasets": "Datensätze",
-    "issues": {
-      "emptyLabels": "{{count}} leere Beschriftung",
-      "emptyLabels_plural": "{{count}} leere Beschriftungen",
-      "zeroValues": "{{count}} Nullwert",
-      "zeroValues_plural": "{{count}} Nullwerte",
-      "negativeValues": "{{count}} negativer Wert",
-      "negativeValues_plural": "{{count}} negative Werte",
-      "outliers": "{{count}} potenzieller Ausreißer",
-      "outliers_plural": "{{count}} potenzielle Ausreißer"
+    "title": "Diagramm exportieren",
+    "intro": "Die Vorschau zeigt genau das Bild, das gespeichert wird.",
+    "preview": "Vorschau des exportierten Diagramms",
+    "size": "Format",
+    "sizes": {
+      "slide": "Folie (16:9)",
+      "document": "Dokument (8:5)",
+      "square": "Quadrat",
+      "wide": "Breit (5:2)",
+      "portrait": "Hochformat (4:5)"
     },
-    "dataLooksGood": "Daten sehen gut aus!"
-  },
-  "actions": {
-    "create": "Erstellen",
-    "edit": "Bearbeiten",
-    "delete": "Löschen",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "confirm": "Bestätigen",
-    "close": "Schließen",
-    "copy": "Kopieren",
-    "paste": "Einfügen",
-    "duplicate": "Duplizieren",
-    "download": "Herunterladen",
-    "upload": "Hochladen",
-    "share": "Teilen",
-    "preview": "Vorschau",
-    "apply": "Anwenden",
-    "reset": "Zurücksetzen",
-    "clear": "Löschen",
-    "search": "Suchen",
-    "filter": "Filtern",
-    "sort": "Sortieren",
-    "refresh": "Aktualisieren",
-    "retry": "Wiederholen",
-    "back": "Zurück",
-    "next": "Weiter",
-    "previous": "Zurück",
-    "finish": "Fertig",
-    "skip": "Überspringen",
-    "continue": "Fortfahren",
-    "learnMore": "Mehr erfahren",
-    "viewAll": "Alle anzeigen",
-    "seeMore": "Mehr anzeigen",
-    "seeLess": "Weniger anzeigen",
-    "expand": "Erweitern",
-    "collapse": "Einklappen"
-  },
-  "status": {
-    "loading": "Wird geladen...",
-    "saving": "Wird gespeichert...",
-    "saved": "Gespeichert",
-    "error": "Fehler",
-    "success": "Erfolg",
-    "warning": "Warnung",
-    "info": "Info",
-    "pending": "Ausstehend",
-    "processing": "Wird verarbeitet...",
-    "complete": "Abgeschlossen",
-    "failed": "Fehlgeschlagen",
-    "empty": "Leer",
-    "notFound": "Nicht gefunden"
-  },
-  "errors": {
-    "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "network": "Netzwerkfehler. Bitte überprüfen Sie Ihre Verbindung.",
-    "notFound": "Seite nicht gefunden",
-    "unauthorized": "Sie müssen sich anmelden, um darauf zuzugreifen",
-    "forbidden": "Sie haben keine Berechtigung für diesen Zugriff",
-    "invalidFile": "Ungültiges Dateiformat",
-    "fileTooLarge": "Datei ist zu groß",
-    "parseError": "Daten konnten nicht analysiert werden",
-    "emptyData": "Keine Daten zum Anzeigen",
-    "invalidUrl": "Ungültige URL",
-    "fetchFailed": "Daten konnten nicht abgerufen werden"
-  },
-  "empty": {
-    "noData": "Keine Daten zum Anzeigen",
-    "noDataDescription": "Importieren Sie Daten oder laden Sie ein Beispiel",
-    "noResults": "Keine Ergebnisse gefunden",
-    "noResultsDescription": "Versuchen Sie, Ihre Suche oder Filter anzupassen",
-    "noCharts": "Noch keine Diagramme",
-    "noChartsDescription": "Erstellen Sie Ihr erstes Diagramm"
-  },
-  "onboarding": {
-    "welcome": "Willkommen bei Vizor!",
-    "step1": {
-      "title": "Daten importieren",
-      "description": "Laden Sie eine CSV-Datei hoch, fügen Sie Daten ein oder verwenden Sie einen Beispieldatensatz"
-    },
-    "step2": {
-      "title": "Diagrammtyp wählen",
-      "description": "Wählen Sie aus über 15 Diagrammtypen zur Visualisierung Ihrer Daten"
-    },
-    "step3": {
-      "title": "Diagramm anpassen",
-      "description": "Passen Sie Farben, Beschriftungen und Stile an Ihre Marke an"
-    },
-    "step4": {
-      "title": "Exportieren und teilen",
-      "description": "Als PNG, SVG herunterladen oder mit einem Link teilen"
-    },
-    "skip": "Tutorial überspringen",
-    "next": "Weiter",
-    "finish": "Finish",
-    "previous": "Zurück",
-    "getStarted": "Los geht's",
-    "restartTutorial": "Tutorial neu starten",
-    "resumeTutorial": "Resume Tutorial",
-    "categories": {
-      "basics": "Erste Schritte",
-      "data": "Daten",
-      "customization": "Anpassung",
-      "export": "Export"
-    },
-    "steps": {
-      "welcome": {
-        "title": "Willkommen bei Vizor",
-        "description": "Erstellen Sie beeindruckende Datenvisualisierungen in Minuten. Lassen Sie uns eine kurze Tour machen!"
-      },
-      "upload": {
-        "title": "Upload Your Data",
-        "description": "Start by uploading a CSV, JSON, or Excel file. You can also drag and drop files directly, paste data, or import from a URL."
-      },
-      "templates": {
-        "title": "Quick Start Templates",
-        "description": "Don't have data ready? Use our pre-built templates to get started instantly. Perfect for learning or quick demos!"
-      },
-      "chartType": {
-        "title": "Choose Chart Type",
-        "description": "Select from 14+ chart types including bar, line, pie, scatter, radar, and more. Each chart updates in real-time as you make changes."
-      },
-      "dataCleaning": {
-        "title": "Clean Your Data",
-        "description": "Remove empty rows, handle outliers, normalize values, and transform your data. Keep your visualizations accurate and professional."
-      },
-      "quickStats": {
-        "title": "Quick Statistics",
-        "description": "Get instant insights about your data including totals, averages, trends, and data health score. Identify issues before they affect your charts."
-      },
-      "customize": {
-        "title": "Customize Everything",
-        "description": "Full control over colors, fonts, labels, legends, and animations. Make every chart match your brand perfectly."
-      },
-      "styleOptions": {
-        "title": "Style Options",
-        "description": "Choose from pre-built style presets or create your own. Adjust line widths, bar radius, opacity, and more."
-      },
-      "chartPreview": {
-        "title": "Live Preview",
-        "description": "See your changes instantly in the preview panel. No waiting, no refreshing - everything updates in real-time!"
-      },
-      "export": {
-        "title": "Export & Share",
-        "description": "Download your chart as PNG, SVG, or PDF. Get embed codes for websites or share directly with a link."
-      },
-      "shortcuts": {
-        "title": "Keyboard Shortcuts",
-        "description": "Work faster with keyboard shortcuts. Press Ctrl+K for quick commands, Ctrl+S to save, and Ctrl+E to export."
-      },
-      "complete": {
-        "title": "Alles bereit",
-        "description": "You now know the basics of Vizor. Start creating beautiful charts and impress your audience. Happy visualizing!"
-      }
-    }
-  },
-  "footer": {
-    "product": "Produkt",
-    "resources": "Ressourcen",
-    "company": "Unternehmen",
-    "legal": "Rechtliches",
-    "features": "Funktionen",
-    "pricing": "Preise",
-    "templates": "Vorlagen",
-    "docs": "Dokumentation",
-    "blog": "Blog",
-    "support": "Support",
-    "about": "Über uns",
-    "contact": "Kontakt",
-    "careers": "Karriere",
-    "privacy": "Datenschutz",
-    "terms": "Nutzungsbedingungen",
-    "cookies": "Cookie-Richtlinie",
-    "copyright": "© {{year}} Vizor. Alle Rechte vorbehalten.",
-    "madeWith": "Mit Liebe für Datenliebhaber gemacht"
-  },
-  "settings": {
-    "title": "Einstellungen",
-    "language": "Sprache",
-    "theme": "Design",
-    "themes": {
+    "look": "Hintergrund",
+    "looks": {
       "light": "Hell",
       "dark": "Dunkel",
-      "system": "System"
+      "transparent": "Durchsichtig"
     },
-    "accessibility": "Barrierefreiheit",
-    "reducedMotion": "Bewegung reduzieren",
-    "highContrast": "Hoher Kontrast",
-    "notifications": "Benachrichtigungen",
-    "autoSave": "Automatisch speichern",
-    "shortcuts": "Tastenkombinationen"
+    "resolution": "Auflösung",
+    "copy": "Bild kopieren",
+    "copied": "Bild kopiert. Es lässt sich jetzt in Word, PowerPoint oder eine E-Mail einfügen.",
+    "failed": "Das hat nicht geklappt. Als PNG herunterladen funktioniert meistens trotzdem.",
+    "hint": "SVG bleibt in jeder Größe scharf. PDF ist zum Drucken gedacht.",
+    "fileName": "diagramm"
+  },
+  "share": {
+    "copied": "Link kopiert",
+    "explain": "Der Link enthält das ganze Diagramm samt Zahlen. Wer ihn hat, sieht beides.",
+    "tooLong": "Diese Tabelle ist zu groß für einen Link. Bitte das Bild exportieren oder das Projekt als Datei weitergeben.",
+    "failed": "Der Browser hat das Kopieren nicht erlaubt."
+  },
+  "gallery": {
+    "title": "Beispiele und Stile",
+    "intro": "Ein Beispiel öffnet sich als neues Projekt. Ein Stil ändert nur das Aussehen.",
+    "styles": "Eigene Stile",
+    "apply": "Anwenden",
+    "remove": "Stil {{name}} löschen",
+    "saved": "Gestaltung gemerkt. Sie steht unter „Beispiele und Stile“."
+  },
+  "projects": {
+    "title": "Projekte",
+    "intro": "Gespeichert in diesem Browser. Zum Sichern oder Weitergeben als Datei herunterladen.",
+    "search": "Projekte durchsuchen",
+    "empty": "Noch keine Projekte. Jedes Diagramm wird automatisch gespeichert.",
+    "noMatch": "Kein Projekt mit diesem Namen.",
+    "current": "geöffnet",
+    "download": "{{name}} als Datei herunterladen",
+    "delete": "{{name}} löschen",
+    "deleted": "„{{name}}“ gelöscht"
+  },
+  "versions": {
+    "title": "Frühere Stände",
+    "intro": "Vizor merkt sich bis zu 20 Stände dieses Projekts.",
+    "empty": "Noch keine früheren Stände.",
+    "rows_one": "eine Zeile",
+    "rows_other": "{{count}} Zeilen",
+    "restore": "Wiederherstellen",
+    "restored": "Früherer Stand wiederhergestellt",
+    "delete": "Stand vom {{when}} löschen"
+  },
+  "web": {
+    "title": "Aus dem Web laden",
+    "kind": "Quelle",
+    "kinds": {
+      "link": "Link zu einer Datei",
+      "sheets": "Google Sheets",
+      "api": "Schnittstelle (REST)",
+      "airtable": "Airtable"
+    },
+    "intro": {
+      "link": "Eine CSV-, Excel- oder JSON-Datei, die öffentlich erreichbar ist.",
+      "sheets": "Die Tabelle muss für alle mit dem Link freigegeben sein.",
+      "api": "Eine Adresse, die JSON liefert und Zugriffe aus dem Browser erlaubt.",
+      "airtable": "Lädt alle Einträge einer Airtable-Tabelle."
+    },
+    "url": "Adresse",
+    "range": "Bereich (optional)",
+    "method": "Methode",
+    "headers": "Kopfzeilen als JSON (optional)",
+    "body": "Inhalt der Anfrage",
+    "base": "Base-ID",
+    "table": "Name der Tabelle",
+    "token": "Zugangstoken",
+    "tokenHint": "Wird nur für diese Verbindung benutzt und nicht gespeichert.",
+    "refresh": "Aktualisieren",
+    "every": {
+      "0": "Nur einmal laden",
+      "30": "Alle 30 Sekunden",
+      "60": "Jede Minute",
+      "300": "Alle 5 Minuten",
+      "900": "Alle 15 Minuten"
+    },
+    "load": "Laden",
+    "loading": "Wird geladen …",
+    "failed": "Die Quelle ist nicht erreichbar oder erlaubt keinen Zugriff aus dem Browser. Adresse und Freigabe prüfen, oder die Datei herunterladen und hier öffnen.",
+    "badHeaders": "Antwort oder Kopfzeilen sind kein gültiges JSON.",
+    "refreshFailed": "Aktualisieren hat nicht geklappt. Vizor versucht es weiter.",
+    "live": "Wird automatisch aktualisiert.",
+    "stop": "Anhalten"
   },
   "shortcuts": {
-    "title": "Tastenkombinationen",
-    "general": "Allgemein",
-    "editing": "Bearbeitung",
-    "navigation": "Navigation",
-    "newChart": "Neues Diagramm",
-    "save": "Speichern",
-    "export": "Exportieren",
-    "undo": "Rückgängig",
-    "redo": "Wiederholen",
-    "delete": "Löschen",
-    "duplicate": "Duplizieren",
-    "selectAll": "Alles auswählen",
-    "search": "Suchen",
-    "help": "Hilfe",
-    "close": "Schließen"
+    "title": "Tastenkürzel",
+    "intro": "Sie gelten, solange der Cursor in keinem Textfeld steht.",
+    "paste": "Kopierte Tabelle einfügen",
+    "cells": "In der Tabelle zur nächsten Zelle",
+    "restoreCell": "Eingabe in einer Zelle verwerfen"
   },
-  "seo": {
-    "home": {
-      "title": "Vizor - Kostenloser Online-Diagramm-Generator | Erstellen Sie schöne Datenvisualisierungen",
-      "description": "Erstellen Sie kostenlos beeindruckende Diagramme und Grafiken. Keine Anmeldung erforderlich. Unterstützung für Linien-, Balken-, Kreisdiagramme und mehr. Export als PNG, SVG oder überall einbetten."
-    },
-    "editor": {
-      "title": "Diagramm-Editor - Erstellen und Anpassen von Diagrammen | Vizor",
-      "description": "Gestalten Sie professionelle Diagramme mit unserem benutzerfreundlichen Editor. Volle Anpassung, Echtzeit-Vorschau und sofortiger Export."
-    }
-  },
-  "aria": {
-    "mainNavigation": "Hauptnavigation",
-    "chartPreview": "Diagrammvorschau",
-    "dataEditor": "Daten-Editor",
-    "configPanel": "Konfigurationsbereich",
-    "colorPicker": "Farbauswahl",
-    "languageSelector": "Sprachauswahl",
-    "themeToggle": "Design umschalten",
-    "closeDialog": "Dialog schließen",
-    "openMenu": "Menü öffnen",
-    "expandSection": "Abschnitt erweitern",
-    "collapseSection": "Abschnitt einklappen"
-  },
-  "dataCleaning": {
-    "title": "Data Cleaning",
-    "cleanData": "Daten bereinigen",
-    "transform": "Transformieren",
-    "outliers": "Ausreißer",
-    "advanced": "Advanced",
-    "removeEmptyRows": "Leere Zeilen entfernen",
-    "fillMissingAverage": "Mit Durchschnitt füllen",
-    "roundToIntegers": "Auf Ganzzahlen runden",
-    "normalize": "Normalisieren (0-100)",
-    "scaleBy": "Scale by {{factor}}x",
-    "zScoreThreshold": "Z-Score Threshold",
-    "removeOutliers": "Remove Outliers",
-    "duplicateDetection": "Duplicate Detection",
-    "findDuplicates": "Find Duplicates",
-    "removeDuplicates": "Remove Duplicates",
-    "findReplace": "Suchen & Ersetzen",
-    "find": "Find",
-    "replace": "Replace",
-    "replaceAll": "Replace All",
-    "useRegex": "Use Regex",
-    "caseSensitive": "Case Sensitive",
-    "sortData": "Daten sortieren",
-    "messages": {
-      "noEmptyRows": "No empty rows found",
-      "removedRows": "Removed {{count}} empty rows",
-      "noMissingValues": "No missing values found",
-      "filledValues": "Filled {{count}} missing values with average",
-      "valuesRounded": "Values rounded to {{decimals}} decimals",
-      "dataNormalized": "Data normalized (0-100)",
-      "dataScaled": "Data scaled by {{factor}}x",
-      "noOutliers": "No outliers found",
-      "removedOutliers": "Removed {{count}} outliers",
-      "duplicatesFound": "Found {{count}} duplicate rows",
-      "noDuplicates": "No duplicates found",
-      "removedDuplicates": "Removed {{count}} duplicate rows",
-      "replacedValues": "Replaced {{count}} values",
-      "noMatchesFound": "No matches found",
-      "dataSorted": "Data sorted successfully"
-    },
-    "empty": "{{count}} empty",
-    "found": "{{count}} found"
-  },
-  "quickStats": {
-    "title": "Quick Statistics",
-    "total": "Gesamt",
-    "average": "Durchschn",
-    "max": "Max",
-    "min": "Min",
-    "trend": "Trend",
-    "dataHealth": "Data Health",
-    "healthy": "gesund",
-    "rows": "Zeilen",
-    "datasets": "Datensätze",
-    "dataLooksGood": "Daten sehen gut aus!",
-    "issues": {
-      "emptyLabels": "{{count}} empty label",
-      "emptyLabelsPlural": "{{count}} empty labels",
-      "zeroValues": "{{count}} zero value",
-      "zeroValuesPlural": "{{count}} zero values",
-      "negativeValues": "{{count}} negative value",
-      "negativeValuesPlural": "{{count}} negative values",
-      "outliers": "{{count}} potential outlier",
-      "outliersPlural": "{{count}} potential outliers"
-    }
-  },
-  "commandPalette": {
-    "placeholder": "Befehl eingeben oder suchen...",
-    "noResults": "No results found",
-    "categories": {
-      "actions": "Actions",
-      "navigation": "Navigation",
-      "data": "Data",
-      "chart": "Chart",
-      "export": "Export",
-      "settings": "Settings"
-    },
-    "commands": {
-      "newProject": "New Project",
-      "openProject": "Open Project",
-      "saveProject": "Save Project",
-      "exportChart": "Export Chart",
-      "importData": "Import Data",
-      "changeChartType": "Change Chart Type",
-      "toggleTheme": "Toggle Theme",
-      "openSettings": "Open Settings",
-      "openHelp": "Open Help",
-      "undoAction": "Undo",
-      "redoAction": "Redo",
-      "startTutorial": "Start Tutorial",
-      "accessibility": "Barrierefreiheit"
-    }
+  "commands": {
+    "title": "Befehle",
+    "search": "Befehl suchen",
+    "none": "Kein passender Befehl.",
+    "type": "Diagrammtyp"
   },
   "feedback": {
-    "title": "Feedback senden",
-    "subtitle": "Help us improve Vizor",
-    "type": "Feedback Type",
-    "types": {
-      "bug": "Bug Report",
-      "feature": "Feature Request",
-      "improvement": "Improvement",
-      "other": "Other"
+    "title": "Rückmeldung geben",
+    "intro": "Rückmeldungen laufen über GitHub. Dort ist ein kostenloses Konto nötig.",
+    "kind": "Worum geht es?",
+    "kinds": {
+      "bug": "Fehler",
+      "idea": "Idee",
+      "question": "Frage"
     },
-    "description": "Description",
-    "descriptionPlaceholder": "Describe your feedback in detail...",
-    "email": "Email (optional)",
-    "emailPlaceholder": "your@email.com",
-    "attachScreenshot": "Attach Screenshot",
-    "submit": "Absenden",
-    "submitted": "Thank you for your feedback!",
-    "error": "Failed to submit feedback. Please try again."
+    "text": "Beschreibung",
+    "public": "Der Beitrag ist öffentlich. Bitte keine vertraulichen Zahlen hineinschreiben.",
+    "send": "Weiter zu GitHub"
   },
-  "performance": {
-    "warning": "Leistungswarnung",
-    "largeDataset": "Großer Datensatz erkannt",
-    "rowCount": "{{count}} rows",
-    "suggestions": {
-      "title": "Suggestions",
-      "aggregate": "Consider aggregating your data",
-      "sample": "Use a sample of your data",
-      "filter": "Filter to relevant data points",
-      "simplify": "Use a simpler chart type"
-    },
-    "continueAnyway": "Trotzdem fortfahren",
-    "optimize": "Daten optimieren"
+  "accessibility": {
+    "title": "Barrierefreiheit",
+    "intro": "Gilt für die ganze Seite und wird in diesem Browser gemerkt.",
+    "contrast": "Stärkerer Kontrast",
+    "motion": "Weniger Bewegung",
+    "focus": "Dicke Umrandung beim Bedienen per Tastatur",
+    "size": "Schriftgröße",
+    "reset": "Zurücksetzen"
   },
-  "faq": {
-    "title": "Häufige Fragen",
-    "subtitle": "Schnelle Antworten, um Ihnen den Einstieg zu erleichtern",
-    "badge": "Fragen",
-    "items": {
-      "stayFree": {
-        "question": "Bleibt Vizor kostenlos?",
-        "answer": "Ja. Vizor ist für immer kostenlos. Wir könnten später optionale Premium-Funktionen hinzufügen, aber die Kernfunktionen bleiben kostenlos."
-      },
-      "dataSecure": {
-        "question": "Sind meine Daten sicher?",
-        "answer": "Ihre Daten verlassen niemals Ihr Gerät. Alles geschieht in Ihrem Browser. Wir speichern oder sehen keine Ihrer Informationen."
-      },
-      "fileFormats": {
-        "question": "Welche Dateiformate funktionieren?",
-        "answer": "CSV, Excel (.xlsx, .xls) und JSON. Ziehen Sie Ihre Datei per Drag & Drop oder fügen Sie Daten direkt ein."
-      },
-      "chartTypes": {
-        "question": "Welche Diagrammtypen kann ich erstellen?",
-        "answer": "14 Typen einschließlich Linien-, Balken-, Kreis-, Flächen-, Streu-, Blasen-, Radar-, Ring-, Trichter- und Treemap-Diagramme."
-      },
-      "useCase": {
-        "question": "Kann ich das für Schule oder Arbeit verwenden?",
-        "answer": "Ja. Verwenden Sie Vizor für Geschäftspräsentationen, Kundenberichte, Forschungsarbeiten, Schulprojekte oder alles andere. Alles, was Sie erstellen, gehört Ihnen."
-      },
-      "offline": {
-        "question": "Funktioniert Vizor offline?",
-        "answer": "Nein. Vizor funktioniert in Ihrem Browser und benötigt eine Internetverbindung. Aber Ihre Daten bleiben auf Ihrem Computer – wir speichern sie niemals auf unseren Servern."
-      },
-      "embed": {
-        "question": "Kann ich Diagramme auf meiner Website einbetten?",
-        "answer": "Ja. Exportieren Sie als PNG oder PDF und verwenden Sie sie überall. Sie können auch Projekte speichern und Links teilen."
-      },
-      "moreCharts": {
-        "question": "Werden Sie weitere Diagrammtypen hinzufügen?",
-        "answer": "Wahrscheinlich. Wir suchen immer nach Möglichkeiten, Vizor zu verbessern. Wenn Sie einen bestimmten Diagrammtyp im Sinn haben, lassen Sie es uns wissen."
-      }
+  "errors": {
+    "title": "Hier ist etwas schiefgelaufen",
+    "explain": "Ihre gespeicherten Projekte sind davon nicht betroffen. Oft hilft es, die Seite neu zu laden.",
+    "retry": "Noch einmal versuchen",
+    "reload": "Seite neu laden",
+    "storageFull": "Der Speicher dieses Browsers ist voll. Bitte alte Projekte löschen oder als Datei sichern."
+  },
+  "site": {
+    "skip": "Zum Inhalt springen",
+    "nav": "Hauptnavigation",
+    "open": "Vizor öffnen",
+    "blog": "Artikel",
+    "source": "Quellcode",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "footer": "Vizor, Diagramme aus Tabellen"
+  },
+  "seo": {
+    "landing": {
+      "title": "Vizor: Diagramm aus Tabelle erstellen, ohne Upload",
+      "description": "Tabelle aus Excel oder Google Sheets einfügen, Diagramm wählen, als PNG, SVG oder PDF speichern. Kostenlos und ohne Konto. Die Zahlen bleiben im Browser."
     },
-    "cta": {
-      "title": "Haben Sie noch Fragen?",
-      "description": "Beginnen Sie kostenlos mit der Erstellung von Diagrammen und überzeugen Sie sich selbst",
-      "button": "Vizor kostenlos testen"
+    "app": {
+      "title": "Diagramm erstellen / Vizor",
+      "description": "Tabelle einfügen und ein fertiges Diagramm mitnehmen."
     }
   },
-  "useCases": {
-    "title": "Perfekt für",
-    "subtitle": "Wofür auch immer Sie Diagramme benötigen, Vizor funktioniert",
-    "items": {
-      "students": {
-        "title": "Studenten & Lehrer",
-        "description": "Erstellen Sie Diagramme für Schulprojekte und Forschungsarbeiten. Keine Anmeldung erforderlich."
+  "landing": {
+    "title": "Aus Ihrer Tabelle wird ein fertiges Diagramm",
+    "lead": "Einfügen, Diagramm wählen, herunterladen. Kostenlos, ohne Konto, und die Zahlen bleiben in Ihrem Browser.",
+    "tableLabel": "Ihre Tabelle hier einfügen",
+    "typeLabel": "Diagrammtyp",
+    "continue": "Gestalten und herunterladen",
+    "file": "Oder eine Datei öffnen",
+    "openExample": "Beispiel öffnen: {{title}}",
+    "sampleTitle": "Die Bibliothek ist donnerstags am vollsten",
+    "sampleSubtitle": "Besuche pro Tag, Beispielzahlen",
+    "use": {
+      "title": "Fertig für den Bericht und die Folie",
+      "text": "Titel, Einheit und Quelle gehören zum Bild. Die Größe passt zur Stelle, an der es landet. Jedes Beispiel lässt sich anklicken und bearbeiten."
+    },
+    "report": {
+      "heading": "Klima an zwei Standorten",
+      "before": "Beide Stationen zeigen denselben Verlauf, unterscheiden sich aber in der Höhe der Werte.",
+      "caption": "Abb. 1: Monatsmittel der Temperatur, Beispielzahlen.",
+      "after": "Im Juli fiel Station B aus. Die Linie zeigt an dieser Stelle eine Lücke und keine Null.",
+      "note": "Im Dokument, helle Fassung"
+    },
+    "slideNote": "Auf der Folie, dunkle Fassung",
+    "read": {
+      "title": "Liest Tabellen, wie sie wirklich aussehen",
+      "text": "Tausenderpunkte, Währungszeichen, leere Zellen, eine Überschrift über der Tabelle: Vizor erkennt das und zeigt vor dem Zeichnen, was es verstanden hat. Was keine Zahl ist, bleibt eine sichtbare Lücke.",
+      "formats": "Möglich sind CSV, TSV, Excel, ODS und JSON oder alles, was sich aus einer Tabelle kopieren lässt.",
+      "cell": "In der Tabelle",
+      "value": "Gelesen als",
+      "gap": "Lücke"
+    },
+    "privacy": {
+      "title": "Ihre Tabelle wird nicht hochgeladen",
+      "text": "Lesen, Zeichnen und Exportieren passiert auf Ihrem Gerät. Projekte liegen im Speicher Ihres Browsers. Es gibt keine Anmeldung.",
+      "share": "Beim Teilen steckt das Diagramm im Link selbst. Es liegt auf keinem Server von Vizor.",
+      "more": "Datenschutz im Einzelnen"
+    },
+    "others": {
+      "title": "Wann etwas anderes besser passt",
+      "text": "Vizor macht aus einer Tabelle ein einzelnes, sauberes Diagramm. Für diese Aufgaben gibt es bessere Werkzeuge.",
+      "items": [
+        {
+          "need": "Landkarten und interaktive Einbettung",
+          "use": "Datawrapper oder Flourish"
+        },
+        {
+          "need": "Dashboards mit vielen Quellen",
+          "use": "Power BI oder Tableau"
+        },
+        {
+          "need": "Rechnen und Auswerten",
+          "use": "Excel, danach hierher kopieren"
+        },
+        {
+          "need": "Gemeinsam gleichzeitig bearbeiten",
+          "use": "Google Sheets"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "items": [
+        {
+          "q": "Was kostet Vizor?",
+          "a": "Nichts. Alle Funktionen, die Sie hier sehen, sind kostenlos und kommen ohne Wasserzeichen."
+        },
+        {
+          "q": "Darf ich die Diagramme beruflich oder in einer Abschlussarbeit verwenden?",
+          "a": "Ja. Die Diagramme gehören Ihnen. Eine Namensnennung ist nicht nötig."
+        },
+        {
+          "q": "Welche Diagramme gibt es?",
+          "a": "Vierzehn Typen: Säulen, Balken, Linien, Fläche, Säulen mit Linie, Kreis, Ring, Kacheln, Trichter, Radialbalken, Wasserfall, Netz, Streuung und Blasen."
+        },
+        {
+          "q": "Kann ich später neue Zahlen einsetzen?",
+          "a": "Ja. Neue Tabelle einfügen und „Nur Zahlen ersetzen“ wählen. Titel, Farben und Einstellungen bleiben."
+        },
+        {
+          "q": "Was passiert, wenn ich den Browserspeicher lösche?",
+          "a": "Dann sind auch die Projekte weg, denn sie liegen nur dort. Wichtige Projekte lassen sich unter „Projekte“ als Datei sichern."
+        },
+        {
+          "q": "Funktioniert Vizor ohne Internet?",
+          "a": "Nach dem ersten Besuch ja, solange der Browser die Seite zwischengespeichert hat. Nur das Laden aus dem Web braucht dann eine Verbindung."
+        }
+      ]
+    },
+    "end": "Die nächste Tabelle ist sicher schon offen",
+    "sample": "Tag\tBesuche\nMontag\t412\nDienstag\t465\nMittwoch\t498\nDonnerstag\t571\nFreitag\t387\nSamstag\t246"
+  },
+  "docs": {
+    "title": "Anleitung",
+    "description": "Tabelle einfügen, Diagramm gestalten, exportieren und teilen: alle Funktionen von Vizor kurz erklärt."
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "description": "Welche Daten Vizor verarbeitet, was auf Ihrem Gerät bleibt und was nicht."
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "description": "Die Bedingungen für die Nutzung von Vizor."
+  },
+  "blog": {
+    "title": "Artikel",
+    "intro": "Kurze Texte über gute Diagramme.",
+    "failed": "Der Artikel konnte nicht geladen werden. Bitte die Seite neu laden.",
+    "posts": {
+      "choosing-right-chart-type": {
+        "title": "Welches Diagramm passt?",
+        "text": "Die Frage entscheidet, nicht der Geschmack."
       },
-      "work": {
-        "title": "Arbeitspräsentationen",
-        "description": "Verwandeln Sie Tabellen in übersichtliche Visualisierungen für Meetings und Berichte."
+      "csv-to-chart-in-30-seconds": {
+        "title": "Von der CSV-Datei zum Diagramm",
+        "text": "Der kürzeste Weg, und was unterwegs schiefgehen kann."
       },
-      "startups": {
-        "title": "Startups",
-        "description": "Zeigen Sie Wachstum und Metriken für Investoren. Sieht professionell aus. Kostet nichts."
-      },
-      "creators": {
-        "title": "Content-Ersteller",
-        "description": "Fügen Sie Diagramme zu Artikeln und Posts hinzu. Herunterladen und überall verwenden."
+      "getting-started-with-data-visualization": {
+        "title": "Ein Diagramm, das man sofort versteht",
+        "text": "Titel, Achsen, Farben: worauf es beim ersten Diagramm ankommt."
       }
     }
   },
-  "comparison": {
-    "title": "Warum Vizor statt Excel oder Tableau?",
-    "subtitle": "Erstellen Sie Diagramme schneller, einfacher und ohne Aufwand",
-    "feature": "Funktion",
-    "yes": "Ja",
-    "no": "Nein",
-    "partial": "Teilweise",
-    "disclaimer": "Teilweise = möglich, erfordert aber manuelle Einrichtung oder kostenpflichtige Add-ons. Excel kann Diagramme erstellen, erfordert aber Formatierung. Tableau benötigt Desktop-Installation für volle Funktionen.",
-    "vizor": "Vizor",
-    "features": {
-      "price": "Preis",
-      "signup": "Keine Anmeldung erforderlich",
-      "browserBased": "Funktioniert im Browser",
-      "noAccount": "Kein Konto erforderlich",
-      "freeToUse": "Kostenlos zu verwenden",
-      "fastCharts": "Erstellt Diagramme schnell",
-      "exportPngPdf": "Export als PNG und PDF",
-      "learningCurve": "Lernkurve",
-      "exportQuality": "Exportqualität",
-      "realtime": "Echtzeit-Vorschau"
-    },
-    "values": {
-      "free": "Für immer kostenlos",
-      "yes": "Ja",
-      "no": "Nein",
-      "minutes": "Minuten",
-      "hours": "Stunden",
-      "days": "Tage",
-      "high": "Hoch",
-      "medium": "Mittel",
-      "low": "Niedrig"
-    }
-  },
-  "testimonials": {
-    "badge": "Feedback von frühen Vizor-Nutzern",
-    "title": "Was die Leute über Vizor sagen",
-    "subtitle": "Frühe Nutzer teilen, wie Vizor ihnen hilft, schneller zu arbeiten",
-    "items": {
-      "sarah": {
-        "name": "Sarah Chen",
-        "role": "Datenanalystin",
-        "content": "Ich zeige Stakeholdern in Minuten Insights. Kein Kampf mehr mit Excel."
-      },
-      "marcus": {
-        "name": "Marcus Rodriguez",
-        "role": "Produktmanager",
-        "content": "Ich erstelle Diagramme ohne auf Design-Hilfe zu warten. Ein Game Changer."
-      },
-      "emily": {
-        "name": "Emily Watson",
-        "role": "Marketing-Direktorin",
-        "content": "Der Export funktioniert perfekt. Dashboards bleiben aktuell."
-      },
-      "david": {
-        "name": "David Park",
-        "role": "Forschungswissenschaftler",
-        "content": "Das beste Gleichgewicht zwischen Leistung und Einfachheit, das ich gefunden habe."
-      }
-    }
-  },
-  "video": {
-    "badge": "Demo",
-    "title": "Sehen Sie, wie es funktioniert",
-    "subtitle": "Von CSV zum Diagramm in unter einer Minute",
-    "duration": "0:45",
-    "watchDemo": "Demo ansehen",
-    "demoAlt": "Vizor Demo"
-  },
-  "help": {
-    "title": "Hilfe & Dokumentation",
-    "searchPlaceholder": "Hilfe durchsuchen...",
-    "tabs": {
-      "docs": "Dokumentation",
-      "shortcuts": "Tastenkürzel",
-      "videos": "Videos"
-    },
-    "categories": {
-      "gettingStarted": "Erste Schritte",
-      "chartTypes": "Diagrammtypen",
-      "advancedFeatures": "Erweiterte Funktionen"
-    },
-    "docs": {
-      "quickStart": {
-        "title": "Schnellstart-Anleitung",
-        "description": "Lernen Sie die Grundlagen von Vizor in 5 Minuten",
-        "content": "Daten hochladen → Diagrammtyp wählen → Aussehen anpassen → Diagramm exportieren"
-      },
-      "fileFormats": {
-        "title": "Unterstützte Dateiformate",
-        "description": "CSV, Excel (.xlsx, .xls), JSON",
-        "content": "Wir unterstützen die gängigsten Datenformate. Stellen Sie sicher, dass Ihre Daten Überschriften in der ersten Zeile haben."
-      },
-      "firstChart": {
-        "title": "Ihr erstes Diagramm erstellen",
-        "description": "Schritt-für-Schritt-Tutorial",
-        "content": "1. Klicken Sie auf Daten hochladen oder ziehen Sie eine Datei\\n2. Wählen Sie Ihren bevorzugten Diagrammtyp\\n3. Passen Sie Farben und Beschriftungen an\\n4. Laden Sie Ihr Diagramm herunter oder teilen Sie es"
-      },
-      "barCharts": {
-        "title": "Balkendiagramme",
-        "description": "Werte über Kategorien hinweg vergleichen",
-        "content": "Am besten zum Vergleichen diskreter Kategorien. Unterstützt horizontale und vertikale Ausrichtung."
-      },
-      "lineCharts": {
-        "title": "Liniendiagramme",
-        "description": "Trends im Zeitverlauf anzeigen",
-        "content": "Perfekt für Zeitreihendaten. Unterstützt mehrere Linien und Flächenfüllungen."
-      },
-      "pieCharts": {
-        "title": "Kreisdiagramme",
-        "description": "Anteile eines Ganzen anzeigen",
-        "content": "Ideal zum Anzeigen von Prozentaufschlüsselungen. Unterstützt Ring-Variation."
-      },
-      "scatterPlots": {
-        "title": "Streudiagramme",
-        "description": "Korrelationen visualisieren",
-        "content": "Großartig, um Beziehungen zwischen zwei Variablen zu finden."
-      },
-      "dataCleaning": {
-        "title": "Datenbereinigung",
-        "description": "Fehlende Werte und Ausreißer behandeln",
-        "content": "Verwenden Sie das Datenbereinigungsfeld, um Duplikate zu entfernen, fehlende Werte zu füllen und Ausreißer zu filtern."
-      },
-      "annotations": {
-        "title": "Anmerkungen",
-        "description": "Notizen und Hervorhebungen zu Diagrammen hinzufügen",
-        "content": "Klicken Sie auf das Anmerkungstool, um Text, Linien und Formen hinzuzufügen, um wichtige Datenpunkte zu betonen."
-      },
-      "customThemes": {
-        "title": "Benutzerdefinierte Designs",
-        "description": "Erstellen Sie Ihre eigenen Farbschemata",
-        "content": "Greifen Sie auf den Design-Editor zu, um benutzerdefinierte Farbpaletten zu erstellen, die zu Ihrer Marke passen."
-      },
-      "exportOptions": {
-        "title": "Exportoptionen",
-        "description": "PNG, SVG, PDF und mehr",
-        "content": "Wählen Sie aus mehreren Exportformaten. SVG bietet die beste Qualität für den Druck."
-      }
-    },
-    "shortcuts": {
-      "title": "Tastenkombinationen",
-      "newProject": "Neues Projekt",
-      "saveProject": "Projekt speichern",
-      "exportChart": "Diagramm exportieren",
-      "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "commandPalette": "Befehlspalette öffnen",
-      "openProjects": "Projekte öffnen",
-      "toggleHelp": "Hilfe umschalten"
-    },
-    "noResults": "Keine Ergebnisse gefunden",
-    "tryDifferent": "Versuchen Sie es mit anderen Suchbegriffen"
+  "notFound": {
+    "title": "Diese Seite gibt es nicht",
+    "text": "Vielleicht wurde sie verschoben oder der Link ist unvollständig.",
+    "home": "Zur Startseite"
   }
 }

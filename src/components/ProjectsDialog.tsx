@@ -1,116 +1,65 @@
-import { Project } from '@/types/chart';
-import { getProjects, deleteProject, exportProjectToFile } from '@/lib/project-storage';
-import { motion } from 'framer-motion';
-import { listContainerVariants, listItemVariants, hoverLift, tapScale } from '@/lib/animations';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Download, Search, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, Download, FolderOpen, Clock } from 'lucide-react';
-import { format } from 'date-fns';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Project } from '@/types/chart';
+import { deleteProject, exportProjectToFile, getProjects, saveProject } from '@/lib/project-storage';
 
 interface ProjectsDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onLoadProject: (project: Project) => void;
+  currentId: string;
+  onOpen: (project: Project) => void;
+  onClose: () => void;
 }
 
-export default function ProjectsDialog({ open, onOpenChange, onLoadProject }: ProjectsDialogProps) {
-  const projects = getProjects();
+export default function ProjectsDialog({ currentId, onOpen, onClose }: ProjectsDialogProps) {
+  const { t, i18n } = useTranslation();
+  const [projects, setProjects] = useState(getProjects);
+  const [query, setQuery] = useState('');
+  const shown = projects
+    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-  const handleDelete = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    deleteProject(id);
-    onOpenChange(true); // Force refresh
-  };
-
-  const handleExport = (project: Project, e: React.MouseEvent) => {
-    e.stopPropagation();
-    exportProjectToFile(project);
+  const remove = (project: Project) => {
+    deleteProject(project.id);
+    setProjects(getProjects());
+    toast(t('projects.deleted', { name: project.name }), {
+      action: { label: t('common.undo'), onClick: () => { saveProject(project); setProjects(getProjects()); } },
+    });
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-lg max-h-[85vh] overflow-hidden flex flex-col">
-        <DialogHeader className="flex-shrink-0 px-4 sm:px-6 py-3 sm:py-4">
-          <DialogTitle className="text-lg sm:text-xl flex items-center gap-2.5 font-bold tracking-tight">
-            <div className="p-1.5 rounded-lg bg-primary/10">
-              <FolderOpen className="h-4 w-4 text-primary" />
-            </div>
-            Your Projects
-          </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm text-muted-foreground/80">
-            Load or manage your saved chart projects.
-          </DialogDescription>
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{t('projects.title')}</DialogTitle>
+          <DialogDescription>{t('projects.intro')}</DialogDescription>
         </DialogHeader>
-
-        <ScrollArea className="flex-1 px-4 sm:px-6">
-          <motion.div 
-            className="space-y-2 pb-4"
-            variants={listContainerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-          {projects.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground">
-              <div className="p-4 rounded-2xl bg-muted/40 w-fit mx-auto mb-4">
-                <FolderOpen className="h-8 w-8 text-muted-foreground/40" />
-              </div>
-              <p className="font-medium">No saved projects yet.</p>
-              <p className="text-sm mt-1 text-muted-foreground/70">Create a chart and save it to see it here.</p>
-            </div>
-          ) : (
-            projects.map((project) => (
-              <motion.div
-                key={project.id}
-                variants={listItemVariants}
-                whileHover={hoverLift}
-                whileTap={tapScale}
-                onClick={() => {
-                  onLoadProject(project);
-                  onOpenChange(false);
-                }}
-                className="group p-3 sm:p-3 rounded-xl border border-border/30 hover:border-primary/40 hover:bg-accent/30 cursor-pointer transition-all duration-200 touch-target-critical hover:shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
-              >
-                <div className="flex items-start justify-between gap-2 sm:gap-3">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-sm sm:text-base font-medium truncate">{project.name}</h3>
-                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1 text-[10px] sm:text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>Updated {format(new Date(project.updatedAt), 'MMM d, yyyy')}</span>
-                      <span>•</span>
-                      <span className="capitalize">{project.config.type} chart</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-0.5 sm:gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 touch-target-secondary"
-                      onClick={(e) => handleExport(project, e)}
-                    >
-                      <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 hover:bg-destructive/10 hover:text-destructive touch-target-secondary"
-                      onClick={(e) => handleDelete(project.id, e)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </motion.div>
-            ))
-          )}
-          </motion.div>
-        </ScrollArea>
+        {projects.length > 5 && (
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input type="search" className="field pl-9" aria-label={t('projects.search')} placeholder={t('projects.search')} value={query} onChange={e => setQuery(e.target.value)} />
+          </div>
+        )}
+        {shown.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">{t(projects.length ? 'projects.noMatch' : 'projects.empty')}</p>
+        ) : (
+          <ul className="divide-y border-y">
+            {shown.map(project => (
+              <li key={project.id} className="flex items-center gap-1">
+                <button type="button" onClick={() => onOpen(project)} className="min-w-0 flex-1 py-2.5 text-left hover:text-primary">
+                  <span className="block truncate text-sm font-medium">{project.name}{project.id === currentId && <span className="font-normal text-muted-foreground"> ({t('projects.current')})</span>}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t(`chartTypes.${project.config.type}`)}, {new Date(project.updatedAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                  </span>
+                </button>
+                <Button variant="ghost" size="icon" aria-label={t('projects.download', { name: project.name })} onClick={() => exportProjectToFile(project)}><Download /></Button>
+                <Button variant="ghost" size="icon" aria-label={t('projects.delete', { name: project.name })} disabled={project.id === currentId} onClick={() => remove(project)}><Trash2 /></Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </DialogContent>
     </Dialog>
   );

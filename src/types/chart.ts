@@ -20,6 +20,8 @@ export interface Dataset {
   /** `null` marks a missing value and is drawn as a gap. */
   values: (number | null)[];
   color: string;
+  /** Set when the user picked a colour; otherwise the colour scheme decides. */
+  customColor?: string;
   visible: boolean;
 }
 
@@ -30,10 +32,11 @@ export interface ChartData {
 
 export interface ChartAnnotation {
   id: string;
-  type: 'text' | 'line' | 'referenceLine' | 'area';
+  type: 'line' | 'referenceLine' | 'area';
   label: string;
   value?: number;
-  position?: { x: number; y: number };
+  /** Vertical lines mark a category instead of a value. */
+  category?: string;
   color: string;
   visible: boolean;
   orientation?: 'horizontal' | 'vertical';
@@ -47,6 +50,10 @@ export interface ChartConfig {
   name: string;
   type: ChartType;
   title: string;
+  subtitle?: string;
+  source?: string;
+  /** The series shown by chart types that can only show one. */
+  seriesId?: string;
   xAxisLabel: string;
   yAxisLabel: string;
   showLegend: boolean;
@@ -117,28 +124,20 @@ export interface Project {
   config: ChartConfig;
 }
 
+/** Order checked for neighbouring colours under colour vision deficiency. */
 export const CHART_COLORS = [
-  'hsl(199, 89%, 48%)',   // Cyan
-  'hsl(262, 83%, 58%)',   // Purple
-  'hsl(142, 76%, 36%)',   // Green
-  'hsl(25, 95%, 53%)',    // Orange
-  'hsl(346, 77%, 50%)',   // Rose
-  'hsl(217, 91%, 60%)',   // Blue
-  'hsl(280, 67%, 65%)',   // Violet
-  'hsl(173, 80%, 40%)',   // Teal
-  'hsl(45, 93%, 47%)',    // Yellow
-  'hsl(338, 78%, 60%)',   // Pink
+  '#1487C8', // Blue
+  '#E8710A', // Orange
+  '#6B5BD2', // Violet
+  '#2E9E5B', // Green
+  '#C2377B', // Magenta
+  '#B8860B', // Gold
+  '#0E9AA0', // Teal
+  '#D23B3B', // Red
 ];
 
 export const COLOR_SCHEMES = {
-  default: [
-    'hsl(199, 89%, 48%)',
-    'hsl(262, 83%, 58%)',
-    'hsl(142, 76%, 36%)',
-    'hsl(25, 95%, 53%)',
-    'hsl(346, 77%, 50%)',
-    'hsl(217, 91%, 60%)'
-  ],
+  default: CHART_COLORS,
   vibrant: [
     'hsl(348, 83%, 62%)',  // Bright Red
     'hsl(176, 69%, 52%)',  // Turquoise
@@ -155,14 +154,7 @@ export const COLOR_SCHEMES = {
     'hsl(158, 44%, 77%)',  // Soft Green
     'hsl(217, 50%, 80%)'   // Soft Indigo
   ],
-  monochrome: [
-    'hsl(220, 26%, 14%)',  // Dark Navy
-    'hsl(219, 28%, 25%)',  // Navy
-    'hsl(217, 33%, 37%)',  // Blue Grey
-    'hsl(261, 35%, 48%)',  // Purple Grey
-    'hsl(348, 79%, 58%)',  // Accent Red
-    'hsl(0, 0%, 95%)'      // Light Grey
-  ],
+  monochrome: [38, 66, 50, 78, 30, 58].map(lightness => `hsl(200, 72%, ${lightness}%)`),
   ocean: [
     'hsl(199, 84%, 55%)',  // Ocean Blue
     'hsl(184, 77%, 34%)',  // Deep Teal
@@ -209,31 +201,28 @@ export const DEFAULT_CHART_CONFIG: ChartConfig = {
   id: '',
   name: 'Untitled Chart',
   type: 'bar',
-  title: 'My Chart',
-  xAxisLabel: 'Category',
-  yAxisLabel: 'Value',
+  title: '',
+  xAxisLabel: '',
+  yAxisLabel: '',
   showLegend: true,
   showGrid: true,
   showTooltip: true,
   backgroundColor: 'transparent',
   animated: true,
   stacked: false,
-  smooth: true,
+  smooth: false,
   strokeWidth: 2,
   fontSize: 12,
   barRadius: 4,
   opacity: 100,
-  showDataLabels: false,
-  legendPosition: 'bottom',
+  legendPosition: 'top',
   colorScheme: 'default',
   // New defaults
   showXAxis: true,
   showYAxis: true,
   yAxisTickCount: 5,
   axisFormat: 'number',
-  axisDecimals: 0,
-  axisCurrency: '$',
-  xAxisRotation: 0,
+  axisCurrency: '€',
   pieStartAngle: 0,
   pieInnerRadius: 0,
   pieLabelPosition: 'outside',

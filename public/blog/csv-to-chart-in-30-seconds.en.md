@@ -1,134 +1,33 @@
-# From CSV to Chart in 30 Seconds
+If the table is tidy, this takes a few clicks. The interesting part is what happens when it is not.
 
-**By James Thompson**  
-**March 12, 2025 • 3 min read**  
-**Tags:** tutorial, quickstart
+## The short way
 
----
+1. [Open Vizor](/app) and drop in the file. Copying the cells works too.
+2. Check the suggested chart type.
+3. Write a title that says what can be seen.
+4. Under “Export”, pick the shape and copy or download the image.
 
-Stop reading blog posts about data visualization.
+## A table that works right away
 
-Let me show you how fast this actually is.
+| City | 2024 | 2025 |
+| --- | --- | --- |
+| Berlin | 128 | 141 |
+| Munich | 97 | 103 |
 
-I'm going to take a raw CSV file and turn it into a chart you can share with your team. Time it.
+One header row, labels on the left, only numbers to the right of them.
 
-## What You Need
+## What often goes wrong with CSV files
 
-A CSV file. That's it.
+**Everything ends up in one column.** German Excel separates with semicolons, many other programs with commas. Vizor detects both. If it guesses wrong, change the separator in the preview.
 
-Any CSV works. Sales data. Survey results. Website analytics. Whatever you've got sitting in your downloads folder.
+**1.234 becomes 1.234.** In German that is one thousand two hundred and thirty-four, in English a little more than one. If the column does not make clear which is meant, Vizor asks you to check the number format.
 
-Don't have one handy? No problem. Open Excel or Google Sheets. Type some data. File > Download as CSV.
+**Umlauts look strange.** Older Excel versions do not save CSV as UTF-8. Vizor tries the older Western European encoding as well. If letters are still wrong, save the file as “CSV UTF-8” or open the Excel file directly.
 
-Done.
+**There is a total at the bottom.** It would become the tallest column. Remove that row in the table view.
 
-## Step 1: Open Vizor (5 seconds)
+**Values are missing.** An empty cell is not a zero. Vizor shows a gap, and you decide whether it should be filled.
 
-Go to the Vizor app. It loads instantly. No login screen. No tutorial popup. Just a blank canvas ready for your data.
+## Next time
 
-See that big upload area? That's where we're going.
-
-## Step 2: Drop Your File (3 seconds)
-
-Drag your CSV file from your folder. Drop it on the upload area.
-
-Or click to browse and select it. Either way works.
-
-The file uploads. Vizor reads it. Your data appears in a preview table.
-
-## Step 3: Pick Your Chart (2 seconds)
-
-Look at the chart type selector on the left. You see icons for bar charts, line graphs, pie charts, scatter plots.
-
-Click one.
-
-The chart appears instantly. Your data is now visual.
-
-That's it. You're done. Check your timer.
-
-## Step 4: Make It Look Better (15 seconds)
-
-The default chart works. But let's make it better.
-
-**Change colors.** Click the color picker. Choose your brand colors or pick from the preset palettes.
-
-**Add a title.** Click "Add Title" at the top. Type what this chart shows. "Monthly Revenue 2024" or "Customer Satisfaction Scores" or whatever fits.
-
-**Clean up labels.** Click any axis label to edit it. Make them clear and readable.
-
-**Adjust the legend.** Move it. Remove it. Do what makes the chart clearer.
-
-Every change appears immediately. No render time. No loading spinner. Just instant updates.
-
-## Step 5: Export or Share (5 seconds)
-
-Click the export button in the top right.
-
-Choose your format. PNG for slides. SVG for design work. PDF for reports.
-
-Click download. The file saves to your computer.
-
-Or click "Share" to get a link. Send it to anyone. They don't need an account to view it.
-
-## What Just Happened
-
-You went from raw data to a shareable chart in 30 seconds.
-
-No tutorial. No training. No design degree.
-
-Just data in, chart out.
-
-## Why This Matters
-
-You have work to do. Actual work. Not spending 20 minutes formatting a chart in Excel.
-
-The faster you can visualize data, the faster you can make decisions. Share insights. Get feedback. Move forward.
-
-Time matters. Vizor gets that.
-
-## Try It Right Now
-
-Seriously. Stop reading.
-
-Open Vizor. Grab a CSV file. Drop it in. Pick a chart type.
-
-Time yourself.
-
-You'll see I'm not exaggerating. This is actually fast.
-
-## What If Your Data Is Messy?
-
-Real talk: most data is messy.
-
-Vizor handles common issues automatically. Missing values. Extra columns. Weird formatting.
-
-If something looks wrong, the preview table shows you exactly what Vizor sees. Fix it in your CSV and upload again. Or use Vizor's built-in data editor to clean it up right there.
-
-## What If You Need Something Complex?
-
-Start simple. Get the basic chart working in 30 seconds.
-
-Then spend time making it perfect. Add annotations. Adjust colors. Fine-tune labels. Combine multiple datasets.
-
-But you have something working in 30 seconds. That's the point.
-
-You can show your team. Get feedback. Iterate from there.
-
-## The Fast Matters
-
-Every tool claims to be fast.
-
-Vizor actually is.
-
-No splash screen. No upsell popup. No 10-step wizard.
-
-Data in. Chart out. Under 30 seconds.
-
-That's the promise. Try it and see.
-
----
-
-**Your Turn:**
-- Create your first chart in [Vizor](/app)
-- Learn about [choosing chart types](/blog/choosing-right-chart-type)
-- Master the [basics of data visualization](/blog/getting-started-with-data-visualization)
+Paste the new table into the open project and choose “Replace the numbers only”. Title, colours and size stay as they are.

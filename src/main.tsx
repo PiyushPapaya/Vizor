@@ -3,9 +3,7 @@ import App from "./App.tsx";
 import "./index.css";
 import "./lib/i18n"; // Initialize i18n before app renders
 import { initPostHog } from "./lib/analytics";
-import { initSentry } from "./lib/monitoring";
 import { initAllPerformanceMonitoring } from "./lib/performance";
-import { generateStructuredData } from "./lib/seo";
 import { logger } from "./lib/logger";
 import { applyTheme, getStoredThemeMode } from "./lib/theme";
 import { initializeAccessibility } from "./components/AccessibilitySettings";
@@ -27,10 +25,8 @@ try {
   console.error('Failed to initialize analytics:', error);
 }
 
-try {
-  initSentry();
-} catch (error) {
-  logger.error('Failed to initialize error monitoring', error);
+if (import.meta.env.VITE_SENTRY_DSN) {
+  import('./lib/monitoring').then(({ initSentry }) => initSentry()).catch((error) => logger.error('Failed to initialize error monitoring', error));
 }
 
 try {
@@ -39,11 +35,12 @@ try {
   logger.error('Failed to initialize performance monitoring', error);
 }
 
-// Add structured data for SEO
-try {
-  generateStructuredData();
-} catch (error) {
-  console.error('Failed to add structured data:', error);
-}
-
 createRoot(document.getElementById("root")!).render(<App />);
+
+// The desktop and Android apps ship their files themselves.
+const packaged = /Electron/.test(navigator.userAgent) || 'Capacitor' in window;
+if (import.meta.env.PROD && !packaged && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => logger.error('Service worker registration failed', error));
+  });
+}

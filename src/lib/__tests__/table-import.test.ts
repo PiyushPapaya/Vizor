@@ -58,6 +58,10 @@ describe('numbers', () => {
     expect(read(text, 'en').data.datasets[0].values).toEqual([1.234, 5.678]);
     expect(read(text, 'de').report.ambiguousDecimal).toBe(true);
   });
+
+  it('reads thousands in comma-separated files the English way in any language', () => {
+    expect(read('Region,Revenue\nNorth,"$1,200"\nSouth,"$3,400"', 'de').data.datasets[0].values).toEqual([1200, 3400]);
+  });
 });
 
 describe('table structure', () => {
@@ -146,6 +150,18 @@ describe('files', () => {
     const { data } = interpret(source);
     expect(data.labels).toEqual(['01.01.2024', '01.02.2024', '01.03.2024']);
     expect(data.datasets[0].values).toEqual([1.5, null, 0]);
+  });
+
+  it('ignores an oversized declared range and refuses oversized tables', async () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([['a', 'b'], ['x', 1]]);
+    ws['!ref'] = 'A1:XFD20';
+    XLSX.utils.book_append_sheet(wb, ws, 'S');
+    const oversized = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+    expect((await readExcel(oversized, 'x.xlsx')).rows).toEqual([['a', 'b'], ['x', 1]]);
+
+    const list = Array.from({ length: 1500 }, (_, i) => ({ [`k${i}`]: i }));
+    expect(() => readJSON(JSON.stringify(list), 'x')).toThrow('tooLarge');
   });
 
   it('rejects unknown file types', async () => {

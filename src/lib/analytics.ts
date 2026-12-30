@@ -1,8 +1,11 @@
-import posthog from 'posthog-js';
+import type { PostHog } from 'posthog-js';
 import { logger } from './logger';
 
+// Loaded only when a key is configured, so nobody downloads it for nothing.
+let posthog: PostHog | undefined;
+
 // Initialize PostHog analytics
-export const initPostHog = () => {
+export const initPostHog = async () => {
   if (typeof window !== 'undefined') {
     // Accept either env var name; VITE_POSTHOG_KEY is the documented one.
     const apiKey =
@@ -18,14 +21,15 @@ export const initPostHog = () => {
     }
 
     try {
+      posthog = (await import('posthog-js')).default;
       posthog.init(apiKey, {
         api_host: apiHost,
         // Capture pageviews automatically
         capture_pageview: true,
         // Capture performance metrics
         capture_performance: true,
-        // Disable in development
-        autocapture: import.meta.env.PROD,
+        // Clicks would be sent with their text, and that text can come from the reader's table.
+        autocapture: false,
         // Respect user privacy
         opt_out_capturing_by_default: false,
       });
@@ -39,7 +43,7 @@ export const initPostHog = () => {
 export const trackEvent = (eventName: string, properties?: Record<string, any>) => {
   if (typeof window !== 'undefined') {
     try {
-      posthog.capture(eventName, properties);
+      posthog?.capture(eventName, properties);
     } catch (error) {
       // Silently fail if PostHog not initialized
     }
@@ -49,22 +53,20 @@ export const trackEvent = (eventName: string, properties?: Record<string, any>) 
 // Identify user
 export const identifyUser = (userId: string, properties?: Record<string, any>) => {
   if (typeof window !== 'undefined') {
-    posthog.identify(userId, properties);
+    posthog?.identify(userId, properties);
   }
 };
 
 // Reset user (on logout)
 export const resetUser = () => {
   if (typeof window !== 'undefined') {
-    posthog.reset();
+    posthog?.reset();
   }
 };
 
 // Track page views
 export const trackPageView = (path: string) => {
   if (typeof window !== 'undefined') {
-    posthog.capture('$pageview', { path });
+    posthog?.capture('$pageview', { path });
   }
 };
-
-export default posthog;

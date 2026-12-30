@@ -1,6 +1,8 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { Project } from '@/types/chart';
 import { isQuotaError } from '@/lib/safe-storage';
+import { getProject } from '@/lib/project-storage';
+import i18n from '@/lib/i18n';
 import { toast } from 'sonner';
 
 const AUTOSAVE_INTERVAL = 5000; // 5 seconds
@@ -21,10 +23,11 @@ export function useAutosave(
   enabled: boolean = true
 ) {
   const [versions, setVersions] = useState<ProjectVersion[]>([]);
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const lastSnapshotRef = useRef<string>('');
+  const snapshotOfRef = useRef<string>('');
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const unsavedRef = useRef<(() => void) | null>(null);
 
   // Load versions on mount
   useEffect(() => {
@@ -41,7 +44,7 @@ export function useAutosave(
 
   // Create a snapshot string for comparison
   const createSnapshot = useCallback((p: Project): string => {
-    return JSON.stringify({ data: p.data, config: p.config });
+    return JSON.stringify({ name: p.name, data: p.data, config: p.config });
   }, []);
 
   // Save a new version
@@ -50,7 +53,7 @@ export function useAutosave(
       id: Math.random().toString(36).substring(2, 9),
       projectId: p.id,
       timestamp: new Date().toISOString(),
-      name: isManual ? `Manual save` : `Auto-save`,
+      name: isManual ? 'manual' : 'auto',
       snapshot: JSON.parse(JSON.stringify(p)), // Deep clone
     };
 
@@ -91,12 +94,11 @@ export function useAutosave(
     }
 
     if (!persisted) {
-      toast.error('Storage is full — could not save this version. Clear old version history to free up space.');
+      toast.error(i18n.t('errors.storageFull'));
     }
 
     // Reflect what actually got persisted for the current project.
     setVersions(toStore.filter((v) => v.projectId === p.id));
-    setLastSaved(new Date());
 
     return version;
   }, []);
@@ -106,19 +108,28 @@ export function useAutosave(
     if (!enabled) return;
 
     const currentSnapshot = createSnapshot(project);
-    
+
+    // A project that was just opened is already stored the way it is.
+    if (snapshotOfRef.current !== project.id) {
+      snapshotOfRef.current = project.id;
+      const stored = getProject(project.id);
+      lastSnapshotRef.current = stored ? createSnapshot(stored) : '';
+    }
+
     // Check if there are changes
-    if (currentSnapshot === lastSnapshotRef.current) return;
+    if (currentSnapshot === lastSnapshotRef.current) {
+      unsavedRef.current = null;
+      setDirty(false);
+      return;
+    }
+    setDirty(true);
 
     // Clear existing timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
 
-    // Schedule save
-    saveTimeoutRef.current = setTimeout(() => {
-      setIsSaving(true);
-      
+    const save = () => {
       // Save project
       onSave({ ...project, updatedAt: new Date().toISOString() });
       
@@ -127,24 +138,36 @@ export function useAutosave(
       
       // Update snapshot
       lastSnapshotRef.current = currentSnapshot;
-      
-      setIsSaving(false);
-    }, AUTOSAVE_INTERVAL);
+      unsavedRef.current = null;
+      setDirty(false);
+    };
+    unsavedRef.current = () => onSave({ ...project, updatedAt: new Date().toISOString() });
+    saveTimeoutRef.current = setTimeout(save, AUTOSAVE_INTERVAL);
+
+    // Closing the tab within the interval must not lose the last change.
+    const saveNow = () => {
+      if (document.visibilityState === 'hidden' && lastSnapshotRef.current !== currentSnapshot) save();
+    };
+    document.addEventListener('visibilitychange', saveNow);
 
     return () => {
+      document.removeEventListener('visibilitychange', saveNow);
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
       }
     };
   }, [project, enabled, onSave, createSnapshot, saveVersion]);
 
+  // Leaving for another page of the site must not lose the last change either.
+  useEffect(() => () => unsavedRef.current?.(), []);
+
   // Manual save
   const manualSave = useCallback(() => {
-    setIsSaving(true);
     onSave({ ...project, updatedAt: new Date().toISOString() });
     saveVersion(project, true);
     lastSnapshotRef.current = createSnapshot(project);
-    setIsSaving(false);
+    unsavedRef.current = null;
+    setDirty(false);
   }, [project, onSave, saveVersion, createSnapshot]);
 
   // Restore version
@@ -186,8 +209,7 @@ export function useAutosave(
 
   return {
     versions,
-    lastSaved,
-    isSaving,
+    dirty,
     manualSave,
     restoreVersion,
     deleteVersion,

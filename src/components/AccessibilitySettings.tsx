@@ -1,23 +1,14 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Contrast, Type, MousePointer, Zap } from 'lucide-react';
-
-interface AccessibilitySettingsProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { RangeField, ToggleField } from '@/components/fields';
 
 export interface AccessibilityPreferences {
   highContrast: boolean;
   reducedMotion: boolean;
   fontSize: number; // 1.0 = 100%, 1.5 = 150%
-  focusIndicatorStyle: 'default' | 'bold' | 'glow';
-  keyboardNavigation: boolean;
+  focusIndicatorStyle: 'default' | 'bold';
 }
 
 const DEFAULT_PREFERENCES: AccessibilityPreferences = {
@@ -25,136 +16,37 @@ const DEFAULT_PREFERENCES: AccessibilityPreferences = {
   reducedMotion: false,
   fontSize: 1.0,
   focusIndicatorStyle: 'default',
-  keyboardNavigation: true,
 };
 
-/**
- * Accessibility Settings Dialog
- * Allows users to customize accessibility preferences
- */
-export default function AccessibilitySettings({ open, onOpenChange }: AccessibilitySettingsProps) {
+export default function AccessibilitySettings({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const [preferences, setPreferences] = useState<AccessibilityPreferences>(() => {
     const saved = localStorage.getItem('Vizor-accessibility');
     return saved ? JSON.parse(saved) : DEFAULT_PREFERENCES;
   });
 
-  // Apply preferences to document
   useEffect(() => {
     applyAccessibilityPreferences(preferences);
     localStorage.setItem('Vizor-accessibility', JSON.stringify(preferences));
   }, [preferences]);
 
-  const updatePreference = <K extends keyof AccessibilityPreferences>(
-    key: K,
-    value: AccessibilityPreferences[K]
-  ) => {
-    setPreferences(prev => ({ ...prev, [key]: value }));
-  };
+  const update = (patch: Partial<AccessibilityPreferences>) => setPreferences(prev => ({ ...prev, ...patch }));
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open onOpenChange={open => !open && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5" />
-            Accessibility Settings
-          </DialogTitle>
+          <DialogTitle>{t('accessibility.title')}</DialogTitle>
+          <DialogDescription>{t('accessibility.intro')}</DialogDescription>
         </DialogHeader>
-
-        <div className="space-y-6 py-4">
-          {/* High Contrast Mode */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Contrast className="h-4 w-4 text-muted-foreground" />
-                <Label htmlFor="high-contrast" className="text-sm font-medium">
-                  High Contrast Mode
-                </Label>
-              </div>
-              <Switch
-                id="high-contrast"
-                checked={preferences.highContrast}
-                onCheckedChange={(checked) => updatePreference('highContrast', checked)}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground ml-6">
-              Increase contrast for better visibility
-            </p>
-          </div>
-
-          {/* Reduced Motion */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MousePointer className="h-4 w-4 text-muted-foreground" />
-                <Label htmlFor="reduced-motion" className="text-sm font-medium">
-                  Reduced Motion
-                </Label>
-              </div>
-              <Switch
-                id="reduced-motion"
-                checked={preferences.reducedMotion}
-                onCheckedChange={(checked) => updatePreference('reducedMotion', checked)}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground ml-6">
-              Minimize animations and transitions
-            </p>
-          </div>
-
-          {/* Font Size */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Type className="h-4 w-4 text-muted-foreground" />
-              <Label className="text-sm font-medium">Font Size</Label>
-            </div>
-            <div className="flex items-center gap-4">
-              <Slider
-                value={[preferences.fontSize * 100]}
-                onValueChange={([value]) => updatePreference('fontSize', value / 100)}
-                min={80}
-                max={150}
-                step={10}
-                className="flex-1"
-              />
-              <span className="text-sm font-medium w-12 text-right">
-                {Math.round(preferences.fontSize * 100)}%
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground ml-6">
-              Adjust text size throughout the app
-            </p>
-          </div>
-
-          {/* Focus Indicator Style */}
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">Focus Indicator Style</Label>
-            <Select
-              value={preferences.focusIndicatorStyle}
-              onValueChange={(value: any) => updatePreference('focusIndicatorStyle', value)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="default">Default</SelectItem>
-                <SelectItem value="bold">Bold Outline</SelectItem>
-                <SelectItem value="glow">Glowing Outline</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Customize keyboard focus visibility
-            </p>
-          </div>
-
-          {/* Reset Button */}
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => setPreferences(DEFAULT_PREFERENCES)}
-          >
-            Reset to Defaults
-          </Button>
+        <div className="space-y-3">
+          <ToggleField label={t('accessibility.contrast')} checked={preferences.highContrast} onChange={highContrast => update({ highContrast })} />
+          <ToggleField label={t('accessibility.motion')} checked={preferences.reducedMotion} onChange={reducedMotion => update({ reducedMotion })} />
+          <ToggleField label={t('accessibility.focus')} checked={preferences.focusIndicatorStyle !== 'default'}
+            onChange={bold => update({ focusIndicatorStyle: bold ? 'bold' : 'default' })} />
+          <RangeField label={t('accessibility.size')} value={Math.round(preferences.fontSize * 100)} min={80} max={150} step={10} unit=" %"
+            onChange={v => update({ fontSize: v / 100 })} />
+          <Button variant="outline" className="w-full" onClick={() => setPreferences(DEFAULT_PREFERENCES)}>{t('accessibility.reset')}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -182,10 +74,10 @@ export function applyAccessibilityPreferences(preferences: AccessibilityPreferen
   }
 
   // Font Size
-  root.style.fontSize = `${preferences.fontSize * 16}px`;
+  root.style.fontSize = preferences.fontSize === 1 ? '' : `${preferences.fontSize * 100}%`;
 
   // Focus Indicator Style
-  root.setAttribute('data-focus-style', preferences.focusIndicatorStyle);
+  root.setAttribute('data-focus-style', preferences.focusIndicatorStyle === 'default' ? 'default' : 'bold');
 }
 
 /**

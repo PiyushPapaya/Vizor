@@ -61,6 +61,13 @@ export class ImportError extends Error {
 
 export const generateId = () => Math.random().toString(36).substring(2, 9);
 
+/** Far beyond any chart; keeps a broken or hostile file from freezing the tab. */
+const MAX_CELLS = 1_000_000;
+
+const checkSize = (rows: number, columns: number) => {
+  if (rows * columns > MAX_CELLS) throw new ImportError('tooLarge');
+};
+
 const DELIMITERS: Delimiter[] = ['\t', ';', '|', ','];
 const MISSING = /^(|-+|–|—|\.+|n\/?a|n\.a\.|k\.? ?a\.?|null|nan|#n\/a|#nv|#null!)$/i;
 
@@ -206,7 +213,8 @@ export const interpret = (
   columnName: (n: number) => string = n => `Column ${n}`
 ): ImportResult => {
   let rows = source.rows.filter(r => r.some(c => !isMissing(c)));
-  const width = Math.max(0, ...rows.map(r => r.length));
+  const width = rows.reduce((max, r) => Math.max(max, r.length), 0);
+  checkSize(rows.length, width);
 
   // Titles above the table: only the first cell of the row is filled.
   let skippedRows = 0;
@@ -218,8 +226,8 @@ export const interpret = (
   }
   if (rows.length === 0) throw new ImportError('empty');
 
-  // Semicolon files come from locales with a decimal comma.
-  const fallback: DecimalMark = source.delimiter === ';' || locale.startsWith('de') ? ',' : '.';
+  // Files split by semicolons come from locales with a decimal comma, files split by commas do not.
+  const fallback: DecimalMark = source.delimiter === ';' || (source.delimiter !== ',' && locale.startsWith('de')) ? ',' : '.';
   const detected = detectDecimal(rows, fallback);
   const decimal = overrides.decimal ?? detected.decimal;
   const hasHeader = overrides.hasHeader ?? detectHeader(rows, decimal);
@@ -311,8 +319,12 @@ const toCell = (value: unknown): Cell =>
         ? JSON.stringify(value)
         : String(value);
 
+// Any shape a file may hold; every access below is checked or converted.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = any;
+
 export const readJSON = (content: string, name: string): ImportSource => {
-  let parsed: any;
+  let parsed: Json;
   try {
     parsed = JSON.parse(content);
   } catch {
@@ -322,10 +334,10 @@ export const readJSON = (content: string, name: string): ImportSource => {
   const chart = parsed?.labels ? parsed : parsed?.data?.labels ? parsed.data : null;
   if (Array.isArray(chart?.labels) && Array.isArray(chart?.datasets)) {
     const rows: Cell[][] = [
-      ['', ...chart.datasets.map((ds: any, i: number) => ds.name || ds.label || `Dataset ${i + 1}`)],
+      ['', ...chart.datasets.map((ds: Json, i: number) => ds.name || ds.label || `Dataset ${i + 1}`)],
       ...chart.labels.map((label: unknown, r: number) => [
         toCell(label),
-        ...chart.datasets.map((ds: any) => toCell((ds.values ?? ds.data ?? [])[r])),
+        ...chart.datasets.map((ds: Json) => toCell((ds.values ?? ds.data ?? [])[r])),
       ]),
     ];
     return { name, rows };
@@ -338,8 +350,13 @@ export const readJSON = (content: string, name: string): ImportSource => {
   if (!Array.isArray(list) || list.length === 0) throw new ImportError('badJson');
   if (Array.isArray(list[0])) return { name, rows: list.map((r: unknown[]) => r.map(toCell)) };
   if (typeof list[0] !== 'object' || list[0] === null) return { name, rows: list.map(v => [toCell(v)]) };
-  const keys = [...new Set(list.flatMap((item: object) => Object.keys(item ?? {})))];
-  return { name, rows: [keys, ...list.map((item: any) => keys.map(k => toCell(item?.[k])))] };
+  const keySet = new Set<string>();
+  for (const item of list) {
+    for (const key of Object.keys(item ?? {})) keySet.add(key);
+    checkSize(list.length, keySet.size);
+  }
+  const keys = [...keySet];
+  return { name, rows: [keys, ...list.map((item: Json) => keys.map(k => toCell(item?.[k])))] };
 };
 
 // Excel's standard date format has no text of its own (it follows the reader's
@@ -358,8 +375,17 @@ export const readExcel = async (buffer: ArrayBuffer, name: string): Promise<Impo
   const sheets = workbook.SheetNames.map(sheetName => {
     const sheet = workbook.Sheets[sheetName];
     const rows: Cell[][] = [];
-    if (sheet?.['!ref']) {
-      const range = XLSX.utils.decode_range(sheet['!ref']);
+    // The declared range can span a million empty rows, so use the filled cells.
+    const filled = Object.keys(sheet ?? {}).filter(a => a[0] !== '!' && sheet[a].t !== 'z').map(XLSX.utils.decode_cell);
+    if (filled.length > 0) {
+      const range = filled.reduce(
+        (acc, a) => ({
+          s: { r: Math.min(acc.s.r, a.r), c: Math.min(acc.s.c, a.c) },
+          e: { r: Math.max(acc.e.r, a.r), c: Math.max(acc.e.c, a.c) },
+        }),
+        { s: filled[0], e: filled[0] }
+      );
+      checkSize(range.e.r - range.s.r + 1, range.e.c - range.s.c + 1);
       for (let r = range.s.r; r <= range.e.r; r++) {
         const row: Cell[] = [];
         for (let c = range.s.c; c <= range.e.c; c++) {

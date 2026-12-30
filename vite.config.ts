@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { VitePWA } from "vite-plugin-pwa";
 import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
@@ -9,7 +10,39 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [
+    react(),
+    mode === "development" && componentTagger(),
+    VitePWA({
+      // main.tsx registers it. A new version waits until every tab is closed,
+      // so open pages never lose the files they were started with.
+      injectRegister: null,
+      manifestFilename: "manifest.json",
+      includeAssets: ["favicon.svg", "blog/*.md"],
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,woff2}"],
+        // Optional parts of jsPDF that Vizor never loads.
+        globIgnores: ["**/html2canvas*", "**/index.es*", "**/purify*"],
+      },
+      manifest: {
+        id: "/app",
+        name: "Vizor",
+        short_name: "Vizor",
+        description: "Aus einer Tabelle wird ein fertiges Diagramm.",
+        lang: "de",
+        start_url: "/app",
+        scope: "/",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#ffffff",
+        icons: [
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      },
+    }),
+  ].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

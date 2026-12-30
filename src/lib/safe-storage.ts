@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import i18n from './i18n';
 import { logger } from './logger';
 
 /**
@@ -41,9 +42,7 @@ export const safeSetItem = (
           // fall through to the user-facing warning below
         }
       }
-      toast.error(
-        'Storage is full — some data could not be saved. Clear old projects or version history to free up space.'
-      );
+      toast.error(i18n.t('errors.storageFull'));
       return false;
     }
     logger.error('localStorage write failed', error as Error, { key });
